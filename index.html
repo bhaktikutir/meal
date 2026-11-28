@@ -10,7 +10,7 @@
           --noonText:#783f04; --nightText:#20124d; --green:#2e7d32; --red:#c62828; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html { scroll-behavior:smooth; }
-  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif; background:var(--bg); color:#222; padding-bottom:78px; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif; background:var(--bg); color:#222; padding-bottom:96px; }
   header { background:linear-gradient(180deg,#8a2424,var(--maroon)); color:#fff; text-align:center; padding:16px 12px 0; border-bottom:4px solid var(--gold); }
   header h1 { margin:0; color:var(--gold); font-size:24px; letter-spacing:.3px; text-shadow:0 1px 2px rgba(0,0,0,.35); }
   header p { margin:3px 0 10px; font-style:italic; font-size:14px; opacity:.95; }
@@ -72,6 +72,18 @@
   tr.past td { color:#aaa; }
   tr.next td { background:#ede7f6; font-weight:bold; }
   td.nowrap { white-space:nowrap; font-size:12px; }
+  .seg { display:flex; background:#ead9c2; border-radius:14px; padding:4px; margin:4px 0 10px; }
+  .seg button { flex:1; border:none; background:transparent; padding:10px 0; font-size:15px; font-weight:bold; color:var(--maroon); border-radius:11px; cursor:pointer; transition:background .2s, color .2s; }
+  .seg button.on { background:var(--maroon); color:var(--gold); box-shadow:0 2px 6px rgba(0,0,0,.2); }
+  table.sum th, table.sum td { font-size:14px; padding:10px 6px; }
+  table.sum td.b { font-weight:bold; }
+  table.sum tr.row { cursor:pointer; }
+  table.sum tr.row td:first-child::after { content:' ›'; color:#b9a38a; }
+  table.sum tr.row.open td:first-child::after { content:' ⌄'; }
+  tr.det td { background:#fffaf0; text-align:left; padding:8px 12px; }
+  .dl { display:flex; justify-content:space-between; font-size:13px; padding:3px 0; color:#444; }
+  .dl.sep { border-top:1px dashed #d8c7b0; margin-top:3px; padding-top:5px; font-weight:bold; color:#222; }
+  .dl.grand b { font-size:16px; }
   .neg { color:var(--red); font-weight:bold; } .pos { color:var(--green); }
   .bal { text-align:center; font-size:36px; font-weight:bold; margin:4px 0; }
   .kitchen { display:flex; gap:10px; margin-bottom:6px; }
@@ -85,11 +97,15 @@
   .contacts a { color:var(--maroon); font-weight:bold; text-decoration:none; }
   .logout { display:block; width:100%; margin:14px 0 6px; padding:12px; border-radius:14px; border:2px solid var(--maroon); background:transparent; color:var(--maroon); font-weight:bold; font-size:15px; cursor:pointer; }
   nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:var(--dark); border-top:3px solid var(--gold); z-index:5; }
-  nav button { flex:1; background:none; border:none; color:#e8d9b0; padding:8px 0 10px; font-size:12px; cursor:pointer; transition:background .2s; }
-  nav button span { display:block; font-size:21px; }
-  nav button.act { color:var(--gold); font-weight:bold; background:#5b1418; }
+  nav button { flex:1; background:none; border:none; color:#e8d9b0; padding:7px 0 9px; font-size:12px; cursor:pointer; }
+  nav .ico { display:flex; align-items:center; justify-content:center; width:42px; height:42px; margin:0 auto 3px; border-radius:50%;
+             background:linear-gradient(135deg,#5a0d0d,#b30000); box-shadow:0 2px 6px rgba(0,0,0,.35); border:2px solid transparent; transition:transform .15s, border-color .2s; }
+  nav .ico svg { width:23px; height:23px; fill:none; stroke:#fff; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  nav button:active .ico { transform:scale(.92); }
+  nav button.act { color:var(--gold); font-weight:bold; }
+  nav button.act .ico { border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,217,102,.25), 0 2px 8px rgba(0,0,0,.4); }
   .msg { text-align:center; padding:30px 10px; color:#555; white-space:pre-line; }
-  #toast { position:fixed; left:50%; bottom:88px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px; border-radius:24px; font-size:14px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:9; white-space:nowrap; }
+  #toast { position:fixed; left:50%; bottom:104px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px; border-radius:24px; font-size:14px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:9; white-space:nowrap; }
   #toast.show { opacity:.95; }
 </style>
 <script>function photoCheck() { const p = document.getElementById('photos'); if (p && !p.querySelector('img')) p.remove(); }</script>
@@ -106,10 +122,10 @@
 </div>
 <main id="app"><div class="msg">Loading… Hare Krishna 🙏</div></main>
 <nav id="nav" style="display:none">
-  <button data-t="meals"><span>🍛</span>Meals</button>
-  <button data-t="summary"><span>📊</span>Summary</button>
-  <button data-t="balance"><span>💰</span>Balance</button>
-  <button data-t="menu"><span>📋</span>Menu</button>
+  <button data-t="meals"><i class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h18a9 8 0 0 1-18 0z"/><path d="M8 4c-1 1 1 2 0 4M12 3c-1 1.5 1 2.5 0 5M16 4c-1 1 1 2 0 4"/><path d="M8 21h8"/></svg></i>Meals</button>
+  <button data-t="summary"><i class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg></i>Summary</button>
+  <button data-t="balance"><i class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="M5 6.5 15 3.5l1.5 3"/><path d="M21 11h-4.5a2 2 0 0 0 0 4H21"/><circle cx="16.8" cy="13" r=".6"/></svg></i>Balance</button>
+  <button data-t="menu"><i class="ico"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8.5 7.5h7M8.5 11h7"/></svg></i>Menu</button>
 </nav>
 <div id="toast"></div>
 
@@ -316,33 +332,61 @@ function save(day) {
 }
 
 /* ---------- 📊 summary (all boarders) ---------- */
+let SUMVIEW = 'dep';   // 'dep' = deposits view, 'meal' = meals view
 function renderSummary(a) {
   const s = DATA.summary || { rows: [] };
   a.appendChild(el('h2', '', '📊 Summary - ' + (s.month || '')));
-  if (s.rate !== '' && s.rate != null) a.appendChild(el('div', 'sub', 'Meal rate: Tk ' + tk(s.rate) + ' · red = negative balance'));
+  // switch
+  const seg = el('div', 'seg');
+  [['dep', '💰 Deposits'], ['meal', '🍛 Meals']].forEach(v => {
+    const b = el('button', SUMVIEW === v[0] ? 'on' : '', v[1]);
+    b.onclick = () => { if (SUMVIEW !== v[0]) { SUMVIEW = v[0]; render(); } };
+    seg.appendChild(b);
+  });
+  a.appendChild(seg);
+  const VIEWS = {
+    dep: { note: 'Previous balance + Deposit this month = Net deposit', cols: [['Previous', 'prev'], ['This month', 'deposit'], ['Net', 'net']] },
+    meal: { note: 'Net − (meals × rate + Prabhu charge) = Balance' + (s.rate !== '' && s.rate != null ? ' · Meal rate Tk ' + tk(s.rate) : ''),
+            cols: [['Meals', 'meals'], ['Charge', 'total'], ['Balance', 'balance']] },
+  };
+  const V = VIEWS[SUMVIEW];
+  a.appendChild(el('div', 'sub', V.note + '. Tap a name for details.'));
   const q = el('input'); q.placeholder = '🔍 Search a name'; q.value = SEARCH; q.style.marginBottom = '10px';
   a.appendChild(q);
-  const t = el('table');
-  const hr = el('tr'); ['Name', 'Meals', 'Deposit', 'Balance'].forEach(x => hr.appendChild(el('th', '', x))); t.appendChild(hr);
+  const t = el('table', 'sum');
+  const hr = el('tr'); hr.appendChild(el('th', '', 'Name')); V.cols.forEach(c => hr.appendChild(el('th', '', c[0]))); t.appendChild(hr);
   const body = el('tbody'); t.appendChild(body);
   const fill = () => {
     body.innerHTML = '';
-    let m = 0, dep = 0, bal = 0;
+    const tot = {};
+    V.cols.forEach(c => { tot[c[1]] = 0; });
     s.rows.forEach(r => {
-      if (typeof r.meals === 'number') m += r.meals;
-      if (typeof r.deposit === 'number') dep += r.deposit;
-      if (typeof r.balance === 'number') bal += r.balance;
+      V.cols.forEach(c => { if (typeof r[c[1]] === 'number') tot[c[1]] += r[c[1]]; });
       if (SEARCH && r.name.toLowerCase().indexOf(SEARCH.toLowerCase()) < 0) return;
-      const tr = el('tr', r.name === DATA.name ? 'me' : '');
+      const tr = el('tr', 'row' + (r.name === DATA.name ? ' me' : ''));
       tr.appendChild(el('td', '', r.name));
-      tr.appendChild(el('td', '', tk(r.meals)));
-      tr.appendChild(money(el('td'), r.deposit));
-      tr.appendChild(money(el('td'), r.balance));
-      body.appendChild(tr);
+      V.cols.forEach((c, i) => {
+        const td = el('td', i === V.cols.length - 1 ? 'b' : '');
+        if (c[1] === 'meals') td.textContent = tk(r.meals); else money(td, r[c[1]]);
+        tr.appendChild(td);
+      });
+      const det = el('tr', 'det'); det.style.display = 'none';
+      const td = el('td'); td.colSpan = V.cols.length + 1;
+      const line = (lbl, val, cls) => { const d = el('div', 'dl' + (cls ? ' ' + cls : '')); d.appendChild(el('span', '', lbl)); d.appendChild(money(el('b'), val)); return d; };
+      td.appendChild(line('Previous balance', r.prev));
+      td.appendChild(line('+ Deposit this month', r.deposit));
+      td.appendChild(line('= Net deposit', r.net, 'sep'));
+      td.appendChild(line('− Meal charge (' + tk(r.meals) + ' × Tk ' + tk(r.rate) + ')', r.mealCharge));
+      td.appendChild(line('− Prabhu charge', r.prabhu));
+      td.appendChild(line('= Balance', r.balance, 'sep grand'));
+      det.appendChild(td);
+      tr.onclick = () => { det.style.display = det.style.display === 'none' ? '' : 'none'; tr.classList.toggle('open'); };
+      body.appendChild(tr); body.appendChild(det);
     });
-    const tot = el('tr', 'total');
-    ['Total', tk(m), tk(dep), tk(bal)].forEach(x => tot.appendChild(el('td', '', x)));
-    body.appendChild(tot);
+    const tr = el('tr', 'total');
+    tr.appendChild(el('td', '', 'Total'));
+    V.cols.forEach(c => tr.appendChild(el('td', '', tk(tot[c[1]]))));
+    body.appendChild(tr);
   };
   q.oninput = () => { SEARCH = q.value.trim(); fill(); };
   fill();
