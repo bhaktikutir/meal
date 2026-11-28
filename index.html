@@ -6,68 +6,93 @@
 <meta name="theme-color" content="#7b1e1e">
 <meta charset="utf-8">
 <style>
-  :root { --maroon:#7b1e1e; --dark:#4a0f14; --gold:#ffd966; --cream:#fff8e7;
-          --noonText:#783f04; --nightText:#20124d; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;
-         background:#f6f1ea; color:#222; padding-bottom:74px; }
-  header { background:var(--maroon); color:#fff; text-align:center; padding:16px 12px 0; border-bottom:4px solid var(--gold); }
-  header h1 { margin:0; color:var(--gold); font-size:23px; }
-  header p { margin:3px 0 10px; font-style:italic; font-size:14px; }
+  :root { --maroon:#7b1e1e; --dark:#4a0f14; --gold:#ffd966; --gold2:#f1c232; --cream:#fff8e7; --bg:#f6f1ea;
+          --noonText:#783f04; --nightText:#20124d; --green:#2e7d32; --red:#c62828; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif; background:var(--bg); color:#222; padding-bottom:78px; }
+  header { background:linear-gradient(180deg,#8a2424,var(--maroon)); color:#fff; text-align:center; padding:16px 12px 0; border-bottom:4px solid var(--gold); }
+  header h1 { margin:0; color:var(--gold); font-size:24px; letter-spacing:.3px; text-shadow:0 1px 2px rgba(0,0,0,.35); }
+  header p { margin:3px 0 10px; font-style:italic; font-size:14px; opacity:.95; }
   .marquee { overflow:hidden; white-space:nowrap; background:var(--dark); color:var(--gold); font-weight:bold; padding:6px 0; margin:0 -12px; }
-  .marquee span { display:inline-block; padding-left:100%; animation:move 9s linear infinite; }
+  .marquee span { display:inline-block; padding-left:100%; animation:move 10s linear infinite; }
   @keyframes move { from { transform:translateX(-100%); } to { transform:translateX(0); } }
-  main { max-width:520px; margin:0 auto; padding:14px; }
-  h2 { color:var(--maroon); font-size:18px; margin:4px 0 10px; }
-  .hello { font-size:18px; margin:4px 0 2px; }
+  .photos { display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:520px; margin:12px auto 0; padding:0 14px; }
+  .photos img { width:100%; height:128px; object-fit:cover; border-radius:14px; border:3px solid var(--gold); box-shadow:0 3px 10px rgba(0,0,0,.18); background:#eee; }
+  main { max-width:520px; margin:0 auto; padding:12px 14px; }
+  .fade { animation:fade .35s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+  .top { display:flex; justify-content:space-between; align-items:center; margin:2px 0 10px; }
+  .top .hi { font-size:15px; }
+  .iconbtn { border:none; background:#fff; border-radius:50%; width:38px; height:38px; font-size:18px; box-shadow:0 1px 5px rgba(0,0,0,.12); cursor:pointer; }
+  h2 { color:var(--maroon); font-size:19px; margin:6px 0 8px; }
   .sub { color:#666; font-size:13px; margin-bottom:12px; }
-  .box { background:#fff; border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,.08); padding:16px; margin-bottom:14px; }
+  .box { background:#fff; border-radius:16px; box-shadow:0 2px 10px rgba(0,0,0,.07); padding:16px; margin-bottom:14px; }
   label { display:block; font-weight:bold; margin:10px 0 6px; color:var(--maroon); }
-  select, input { width:100%; padding:12px; font-size:17px; border-radius:10px; border:1px solid #c9b9a6; background:#fff; }
-  .big { width:100%; padding:14px; margin-top:16px; font-size:18px; font-weight:bold; border:none; border-radius:12px;
-         background:var(--maroon); color:var(--gold); cursor:pointer; }
+  select, input { width:100%; padding:12px; font-size:17px; border-radius:12px; border:1px solid #d6c7b4; background:#fff; }
+  .big { width:100%; padding:14px; margin-top:16px; font-size:18px; font-weight:bold; border:none; border-radius:14px; background:var(--maroon); color:var(--gold); cursor:pointer; }
   .err { color:#b00020; margin-top:10px; font-size:14px; min-height:18px; }
-  .card { background:#fff; border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,.08); margin-bottom:14px; overflow:hidden; }
-  .card .head { background:var(--maroon); color:#fff; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; }
+  /* notice */
+  .notice { display:flex; gap:12px; align-items:center; background:linear-gradient(135deg,#3f1d6b,#6a3fa0); color:#fff; border-radius:16px; padding:14px; margin-bottom:14px; box-shadow:0 3px 12px rgba(63,29,107,.3); }
+  .notice .ic { font-size:30px; }
+  .notice b { color:var(--gold); }
+  .notice small { display:block; opacity:.85; margin-top:2px; }
+  /* meal cards */
+  .card { background:#fff; border-radius:16px; box-shadow:0 2px 10px rgba(0,0,0,.08); margin-bottom:14px; overflow:hidden; }
+  .card .head { background:var(--maroon); color:#fff; padding:11px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .card.upcoming .head { background:#8a4b2a; }
-  .tag { font-size:12px; background:var(--gold); color:var(--dark); padding:3px 8px; border-radius:20px; font-weight:bold; }
+  .tag { font-size:12px; background:var(--gold); color:var(--dark); padding:3px 9px; border-radius:20px; font-weight:bold; white-space:nowrap; }
   .tag.lock { background:#ddd; color:#555; }
   .menu { background:#fff2cc; color:#7f6000; font-size:13px; padding:6px 14px; }
-  .meals { display:flex; }
-  .meal { flex:1; padding:12px; text-align:center; }
+  .eka { background:#ede7f6; color:#4a148c; font-size:13px; padding:6px 14px; font-weight:bold; }
+  .meals { display:grid; grid-template-columns:1fr 1fr; }
+  .meal { min-width:0; padding:12px 10px; text-align:center; }
   .meal.noon { background:#fff6ec; border-right:3px solid #3c3c3c; }
   .meal.night { background:#f5f2fc; }
   .meal h3 { margin:0 0 8px; font-size:15px; }
   .noon h3 { color:var(--noonText); } .night h3 { color:var(--nightText); }
-  .toggle { width:100%; padding:12px 0; font-size:17px; font-weight:bold; border:none; border-radius:10px; cursor:pointer; }
-  .toggle.on { background:#2e7d32; color:#fff; } .toggle.off { background:#f4cccc; color:#990000; }
-  .guests { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:10px; font-size:14px; }
-  .guests button { width:38px; height:38px; border-radius:50%; border:none; font-size:20px; font-weight:bold; background:var(--gold); color:var(--dark); cursor:pointer; }
-  .guests .n { font-size:20px; font-weight:bold; min-width:22px; }
-  button:disabled { opacity:.45; cursor:not-allowed; }
-  .count { font-size:12px; color:#555; text-align:center; padding:6px; border-top:1px solid #eee; }
-  details summary { cursor:pointer; font-weight:bold; color:var(--maroon); margin:6px 0 12px; font-size:15px; }
-  table { width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.08); }
-  th { background:var(--maroon); color:var(--gold); padding:9px 6px; font-size:14px; }
+  .toggle { width:100%; padding:12px 0; font-size:17px; font-weight:bold; border:none; border-radius:12px; cursor:pointer; transition:transform .1s, background .2s; }
+  .toggle:active, .step button:active { transform:scale(.95); }
+  .toggle.on { background:var(--green); color:#fff; } .toggle.off { background:#f4cccc; color:#990000; }
+  .glabel { font-size:12px; color:#666; margin-top:10px; }
+  .step { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:4px; }
+  .step button { width:36px; height:36px; border-radius:50%; border:none; font-size:20px; font-weight:bold; background:var(--gold); color:var(--dark); cursor:pointer; flex:none; }
+  .step .n { font-size:20px; font-weight:bold; min-width:20px; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .count { font-size:12px; color:#555; text-align:center; padding:7px; border-top:1px solid #eee; }
+  details > summary { cursor:pointer; font-weight:bold; color:var(--maroon); margin:6px 0 12px; font-size:15px; list-style:none; }
+  details > summary::before { content:'▸ '; } details[open] > summary::before { content:'▾ '; }
+  /* tables */
+  table { width:100%; border-collapse:collapse; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.07); margin-bottom:14px; }
+  th { background:var(--maroon); color:var(--gold); padding:9px 6px; font-size:13px; }
   td { padding:9px 6px; border-bottom:1px solid #f0e6da; text-align:center; font-size:14px; }
-  td:first-child { text-align:left; font-weight:bold; }
+  td:first-child { text-align:left; font-weight:600; }
   tr.total td { background:var(--dark); color:var(--gold); font-weight:bold; }
-  .bal { text-align:center; font-size:34px; font-weight:bold; margin:6px 0; }
-  .pos { color:#2e7d32; } .neg { color:#c62828; }
-  .kitchen { display:flex; gap:10px; }
-  .kitchen div { flex:1; border-radius:14px; padding:14px; text-align:center; font-weight:bold; }
+  tr.me td { background:#fff2cc; }
+  tr.past td { color:#aaa; }
+  tr.next td { background:#ede7f6; font-weight:bold; }
+  td.nowrap { white-space:nowrap; font-size:12px; }
+  .neg { color:var(--red); font-weight:bold; } .pos { color:var(--green); }
+  .bal { text-align:center; font-size:36px; font-weight:bold; margin:4px 0; }
+  .kitchen { display:flex; gap:10px; margin-bottom:6px; }
+  .kitchen div { flex:1; border-radius:16px; padding:14px; text-align:center; font-weight:bold; }
   .kitchen .k1 { background:#fff6ec; color:var(--noonText); } .kitchen .k2 { background:#f5f2fc; color:var(--nightText); }
-  .kitchen b { display:block; font-size:32px; }
-  nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:var(--dark); border-top:3px solid var(--gold); }
-  nav button { flex:1; background:none; border:none; color:#e8d9b0; padding:9px 0 11px; font-size:12px; cursor:pointer; }
+  .kitchen b { display:block; font-size:34px; }
+  /* footer */
+  .contacts { background:#fff; border-radius:16px; padding:12px 16px; box-shadow:0 2px 10px rgba(0,0,0,.07); margin-top:18px; }
+  .contacts div { padding:6px 0; font-size:14px; border-bottom:1px dashed #eee; }
+  .contacts div:last-child { border-bottom:none; }
+  .contacts a { color:var(--maroon); font-weight:bold; text-decoration:none; }
+  .logout { display:block; width:100%; margin:14px 0 6px; padding:12px; border-radius:14px; border:2px solid var(--maroon); background:transparent; color:var(--maroon); font-weight:bold; font-size:15px; cursor:pointer; }
+  nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:var(--dark); border-top:3px solid var(--gold); z-index:5; }
+  nav button { flex:1; background:none; border:none; color:#e8d9b0; padding:8px 0 10px; font-size:12px; cursor:pointer; transition:background .2s; }
   nav button span { display:block; font-size:21px; }
   nav button.act { color:var(--gold); font-weight:bold; background:#5b1418; }
   .msg { text-align:center; padding:30px 10px; color:#555; white-space:pre-line; }
-  .link { color:var(--maroon); text-decoration:underline; cursor:pointer; font-size:13px; }
-  #toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px;
-           border-radius:24px; font-size:14px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:9; }
+  #toast { position:fixed; left:50%; bottom:88px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px; border-radius:24px; font-size:14px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:9; white-space:nowrap; }
   #toast.show { opacity:.95; }
 </style>
+<script>function photoCheck() { const p = document.getElementById('photos'); if (p && !p.querySelector('img')) p.remove(); }</script>
 </head>
 <body>
 <header>
@@ -75,10 +100,14 @@
   <p>Bangladesh Agricultural University</p>
   <div class="marquee"><span>✿ Hare Krishna 🙏 ✿ &nbsp;&nbsp;&nbsp; ✿ Hare Krishna 🙏 ✿</span></div>
 </header>
+<div class="photos" id="photos">
+  <img src="left.jpg" alt="" onerror="this.remove(); photoCheck()">
+  <img src="right.jpg" alt="" onerror="this.remove(); photoCheck()">
+</div>
 <main id="app"><div class="msg">Loading… Hare Krishna 🙏</div></main>
 <nav id="nav" style="display:none">
   <button data-t="meals"><span>🍛</span>Meals</button>
-  <button data-t="past"><span>📜</span>Past</button>
+  <button data-t="summary"><span>📊</span>Summary</button>
   <button data-t="balance"><span>💰</span>Balance</button>
   <button data-t="menu"><span>📋</span>Menu</button>
 </nav>
@@ -105,9 +134,10 @@ function makeRunner(ok, fail) {
 window.google = { script: { run: makeRunner(null, null) } };
 </script>
 <script>
-let TOKEN = null, DATA = null, TAB = 'meals';
+let TOKEN = null, DATA = null, TAB = 'meals', UP_OPEN = false, SEARCH = '';
 const app = () => document.getElementById('app');
 
+/* ---------- small helpers ---------- */
 function el(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -119,15 +149,18 @@ function toast(t) {
   x.textContent = t; x.classList.add('show');
   clearTimeout(x._t); x._t = setTimeout(() => x.classList.remove('show'), 2300);
 }
-function store(v) { try { v ? localStorage.setItem('bk_token', v) : localStorage.removeItem('bk_token'); } catch (e) {} }
-function stored() { try { return localStorage.getItem('bk_token'); } catch (e) { return null; } }
+function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } }
 function tk(n) { return typeof n === 'number' ? n.toLocaleString('en-IN') : (n === '' || n == null ? '-' : String(n)); }
+function money(td, n) { td.textContent = tk(n); if (typeof n === 'number' && n < 0) td.className = 'neg'; return td; }
+function todayKey() { const d = new Date(Date.now() + 6 * 3600000); return d.toISOString().slice(0, 10); }   // Dhaka date
+function daysUntil(k) { return Math.round((Date.parse(k) - Date.parse(todayKey())) / 86400000); }
+function cacheData() { try { ls('bk_cache', JSON.stringify(DATA)); } catch (e) {} }
 
 /* ---------- login ---------- */
 function showLogin(errText) {
   document.getElementById('nav').style.display = 'none';
-  const a = app(); a.innerHTML = '';
-  a.appendChild(el('div', 'hello', 'Hare Krishna 🙏'));
+  const a = app(); a.innerHTML = ''; a.className = 'fade';
+  a.appendChild(el('h2', '', 'Hare Krishna 🙏'));
   a.appendChild(el('div', 'sub', 'Log in once - your phone will remember you.'));
   const box = el('div', 'box');
   box.appendChild(el('label', '', 'Your name'));
@@ -148,50 +181,80 @@ function showLogin(errText) {
     if (!pin.value) { err.textContent = 'Please type your PIN.'; return; }
     btn.disabled = true; err.textContent = 'Checking…';
     google.script.run
-      .withSuccessHandler(r => { TOKEN = r.token; store(r.token); toast('Hare Krishna, ' + r.name + ' 🙏'); load(); })
+      .withSuccessHandler(r => { TOKEN = r.token; ls('bk_token', r.token); toast('Hare Krishna, ' + r.name + ' 🙏'); load(); })
       .withFailureHandler(e => { btn.disabled = false; err.textContent = e.message || e; })
       .login(sel.value, pin.value);
   };
 }
 function logout() {
+  if (!confirm('Log out from this phone?')) return;
   if (TOKEN) google.script.run.logout(TOKEN);
-  TOKEN = null; store(null); DATA = null; showLogin();
+  TOKEN = null; DATA = null; ls('bk_token', null); ls('bk_cache', null); showLogin();
 }
 
 /* ---------- data ---------- */
-function load() {
-  google.script.run.withSuccessHandler(d => { DATA = d; render(); }).withFailureHandler(fail).getData(TOKEN);
+function load(quiet, announce) {
+  if (!quiet && !DATA) { app().innerHTML = ''; app().appendChild(el('div', 'msg', 'Loading… Hare Krishna 🙏')); }
+  google.script.run.withSuccessHandler(d => { DATA = d; cacheData(); render(); if (announce) toast('Updated ✓'); })
+    .withFailureHandler(fail).getData(TOKEN);
 }
 function fail(e) {
   const m = e && e.message ? e.message : String(e);
-  if (m.indexOf('LOGIN') >= 0) { store(null); TOKEN = null; showLogin('Please log in again.'); return; }
+  if (m.indexOf('LOGIN') >= 0) { ls('bk_token', null); ls('bk_cache', null); TOKEN = null; DATA = null; showLogin('Please log in again.'); return; }
+  if (DATA) { toast('⚠ ' + m); return; }
   app().innerHTML = ''; app().appendChild(el('div', 'msg', '⚠ ' + m));
 }
 
 function render() {
   const nav = document.getElementById('nav');
   nav.style.display = 'flex';
-  nav.querySelectorAll('button').forEach(b => { b.classList.toggle('act', b.dataset.t === TAB); b.onclick = () => { TAB = b.dataset.t; render(); window.scrollTo(0, 0); }; });
-  const a = app(); a.innerHTML = '';
-  const top = el('div', 'sub');
-  top.appendChild(document.createTextNode('Hare Krishna, '));
-  top.appendChild(el('b', '', DATA.name));
-  top.appendChild(document.createTextNode(' 🙏   ·   '));
-  const out = el('span', 'link', 'Log out'); out.onclick = logout; top.appendChild(out);
-  a.appendChild(top);
-  ({ meals: renderMeals, past: renderPast, balance: renderBalance, menu: renderMenu })[TAB](a);
-  const f = el('div', 'sub', 'Manager: ' + (DATA.manager || '-') + (DATA.phone ? ' · ' + DATA.phone : ''));
-  f.style.textAlign = 'center'; f.style.marginTop = '18px'; a.appendChild(f);
+  nav.querySelectorAll('button').forEach(b => {
+    b.classList.toggle('act', b.dataset.t === TAB);
+    b.onclick = () => { TAB = b.dataset.t; render(); window.scrollTo(0, 0); };
+  });
+  const a = app(); a.innerHTML = ''; a.className = 'fade';
+  void a.offsetWidth;   // restart the fade animation
+  const top = el('div', 'top');
+  const hi = el('div', 'hi'); hi.appendChild(document.createTextNode('Hare Krishna, ')); hi.appendChild(el('b', '', DATA.name)); hi.appendChild(document.createTextNode(' 🙏'));
+  const rf = el('button', 'iconbtn', '↻'); rf.title = 'Refresh'; rf.onclick = () => { toast('Updating…'); load(true, true); };
+  top.appendChild(hi); top.appendChild(rf); a.appendChild(top);
+  ({ meals: renderMeals, summary: renderSummary, balance: renderBalance, menu: renderMenu })[TAB](a);
+  renderFooter(a);
+}
+
+function renderFooter(a) {
+  const c = el('div', 'contacts');
+  (DATA.contacts || []).forEach(x => {
+    const d = el('div');
+    d.appendChild(el('span', '', x.role + (/[?:]$/.test(x.role) ? ' ' : ': ') + (x.name || '') + (x.phone ? ' · ' : '')));
+    if (x.phone) { const l = el('a', '', '📞 ' + x.phone); l.href = 'tel:' + x.phone; d.appendChild(l); }
+    c.appendChild(d);
+  });
+  a.appendChild(c);
+  const out = el('button', 'logout', 'Log out'); out.onclick = logout; a.appendChild(out);
 }
 
 /* ---------- 🍛 meals ---------- */
 function renderMeals(a) {
+  const n = DATA.nextEkadashi;
+  if (n) {
+    const d = daysUntil(n.k);
+    const box = el('div', 'notice');
+    box.appendChild(el('div', 'ic', '🌙'));
+    const t = el('div');
+    t.appendChild(el('div', '', '📢 Next Ekadashi'));
+    t.appendChild(el('b', '', n.name));
+    t.appendChild(el('small', '', n.label + (d === 0 ? ' · Today' : d === 1 ? ' · Tomorrow' : ' · in ' + d + ' days')));
+    if (n.parana) t.appendChild(el('small', '', 'পারণ (next morning): ' + n.parana));
+    box.appendChild(t); a.appendChild(box);
+  }
   a.appendChild(el('h2', '', '🍛 My meals'));
   a.appendChild(el('div', 'sub', 'Changes close at ' + DATA.deadline + ' the night before. Each tap is saved.'));
-  const next = DATA.days.filter(x => x.tomorrow), later = DATA.days.filter(x => !x.tomorrow);
-  next.forEach(d => a.appendChild(card(d, false)));
+  DATA.days.filter(x => x.tomorrow).forEach(d => a.appendChild(card(d, false)));
+  const later = DATA.days.filter(x => !x.tomorrow);
   if (later.length) {
-    const det = el('details');
+    const det = el('details'); det.open = UP_OPEN;
+    det.addEventListener('toggle', () => { UP_OPEN = det.open; });
     det.appendChild(el('summary', '', '📅 Upcoming days (' + later.length + ') - set ahead for travel or guests'));
     later.forEach(d => det.appendChild(card(d, true)));
     a.appendChild(det);
@@ -199,10 +262,12 @@ function renderMeals(a) {
 }
 function card(day, upcoming) {
   const c = el('div', 'card' + (upcoming ? ' upcoming' : ''));
+  c.id = 'c-' + day.k;
   const h = el('div', 'head');
   h.appendChild(el('b', '', day.label));
   h.appendChild(el('span', 'tag' + (day.locked ? ' lock' : ''), day.locked ? '🔒 Locked' : (upcoming ? 'Open' : 'Tomorrow')));
   c.appendChild(h);
+  if (day.ekadashi) c.appendChild(el('div', 'eka', '🌙 ' + day.ekadashi + (day.parana ? ' · পারণ পরদিন ' + day.parana : '')));
   const m = [];
   if (day.menu[0]) m.push('☀ ' + day.menu[0]);
   if (day.menu[1]) m.push('🌙 ' + day.menu[1]);
@@ -222,68 +287,107 @@ function mealBox(day, which, title) {
   t.disabled = day.locked;
   t.onclick = () => { v[0] = !v[0]; if (!v[0]) v[1] = 0; save(day); };
   box.appendChild(t);
-  const g = el('div', 'guests');
+  box.appendChild(el('div', 'glabel', 'Guests'));
+  const g = el('div', 'step');
   const minus = el('button', '', '−'), plus = el('button', '', '+');
   minus.disabled = day.locked || !v[0] || v[1] <= 0;
   plus.disabled = day.locked || !v[0] || v[1] >= 9;
   minus.onclick = () => { v[1]--; save(day); };
   plus.onclick = () => { v[1]++; save(day); };
-  g.appendChild(el('span', '', 'Guests'));
   g.appendChild(minus); g.appendChild(el('span', 'n', String(v[1]))); g.appendChild(plus);
   box.appendChild(g);
   return box;
 }
+// Redraws just one day's card - the page does not jump or close
+function redrawCard(day) {
+  const old = document.getElementById('c-' + day.k);
+  if (old) old.replaceWith(card(day, !day.tomorrow));
+}
 function save(day) {
-  render(); toast('Saving…');
+  redrawCard(day); toast('Saving…');
   google.script.run
-    .withSuccessHandler(u => { const i = DATA.days.findIndex(x => x.k === u.k); if (i >= 0) DATA.days[i] = u; render(); toast('Saved ✓  Hare Krishna 🙏'); })
-    .withFailureHandler(e => { const m = e.message || String(e); if (m.indexOf('LOGIN') >= 0) return fail(e); toast('⚠ ' + m); load(); })
+    .withSuccessHandler(u => {
+      const i = DATA.days.findIndex(x => x.k === u.k);
+      if (i >= 0) DATA.days[i] = u;
+      redrawCard(u); cacheData(); toast('Saved ✓  Hare Krishna 🙏');
+    })
+    .withFailureHandler(e => { const m = e.message || String(e); if (m.indexOf('LOGIN') >= 0) return fail(e); toast('⚠ ' + m); load(true); })
     .saveMeal(TOKEN, day.k, [day.noon[0], day.noon[1], day.night[0], day.night[1]]);
 }
 
-/* ---------- 📜 past ---------- */
-function renderPast(a) {
-  const p = DATA.past;
-  a.appendChild(el('h2', '', '📜 My past meals - ' + p.month));
-  if (!p.rows.length) { a.appendChild(el('div', 'msg', 'No locked days this month yet.')); return; }
+/* ---------- 📊 summary (all boarders) ---------- */
+function renderSummary(a) {
+  const s = DATA.summary || { rows: [] };
+  a.appendChild(el('h2', '', '📊 Summary - ' + (s.month || '')));
+  if (s.rate !== '' && s.rate != null) a.appendChild(el('div', 'sub', 'Meal rate: Tk ' + tk(s.rate) + ' · red = negative balance'));
+  const q = el('input'); q.placeholder = '🔍 Search a name'; q.value = SEARCH; q.style.marginBottom = '10px';
+  a.appendChild(q);
   const t = el('table');
-  const hr = el('tr'); ['Date', '☀ Noon', '🌙 Night'].forEach(x => hr.appendChild(el('th', '', x))); t.appendChild(hr);
-  const tot = el('tr', 'total');
-  [ 'Total (' + (p.noon + p.night) + ' meals)', String(p.noon), String(p.night) ].forEach(x => tot.appendChild(el('td', '', x)));
-  t.appendChild(tot);
-  p.rows.forEach(r => { const tr = el('tr'); [r.label, String(r.noon), String(r.night)].forEach(x => tr.appendChild(el('td', '', x))); t.appendChild(tr); });
+  const hr = el('tr'); ['Name', 'Meals', 'Deposit', 'Balance'].forEach(x => hr.appendChild(el('th', '', x))); t.appendChild(hr);
+  const body = el('tbody'); t.appendChild(body);
+  const fill = () => {
+    body.innerHTML = '';
+    let m = 0, dep = 0, bal = 0;
+    s.rows.forEach(r => {
+      if (typeof r.meals === 'number') m += r.meals;
+      if (typeof r.deposit === 'number') dep += r.deposit;
+      if (typeof r.balance === 'number') bal += r.balance;
+      if (SEARCH && r.name.toLowerCase().indexOf(SEARCH.toLowerCase()) < 0) return;
+      const tr = el('tr', r.name === DATA.name ? 'me' : '');
+      tr.appendChild(el('td', '', r.name));
+      tr.appendChild(el('td', '', tk(r.meals)));
+      tr.appendChild(money(el('td'), r.deposit));
+      tr.appendChild(money(el('td'), r.balance));
+      body.appendChild(tr);
+    });
+    const tot = el('tr', 'total');
+    ['Total', tk(m), tk(dep), tk(bal)].forEach(x => tot.appendChild(el('td', '', x)));
+    body.appendChild(tot);
+  };
+  q.oninput = () => { SEARCH = q.value.trim(); fill(); };
+  fill();
   a.appendChild(t);
 }
 
-/* ---------- 💰 balance ---------- */
+/* ---------- 💰 balance + history ---------- */
 function renderBalance(a) {
   const b = DATA.balance;
   a.appendChild(el('h2', '', '💰 My balance - ' + (b.month || '')));
-  if (!b.found) { a.appendChild(el('div', 'msg', 'Your balance is not available yet.')); return; }
-  const box = el('div', 'box');
-  box.appendChild(el('div', 'sub', 'Current balance'));
-  const num = typeof b.balance === 'number';
-  const big = el('div', 'bal ' + (num && b.balance < 0 ? 'neg' : 'pos'), num ? 'Tk ' + tk(b.balance) : String(b.balance));
-  box.appendChild(big);
-  box.appendChild(el('div', 'sub', num && b.balance < 0 ? 'Please deposit to clear the negative balance.' : 'Hare Krishna 🙏'));
-  box.firstChild.style.textAlign = 'center'; box.lastChild.style.textAlign = 'center';
-  a.appendChild(box);
-  const t = el('table');
-  [['Previous balance', b.prev], ['Deposit this month', b.deposit], ['Net deposit', b.net], ['Meals', b.meals],
-   ['Meal rate (Tk)', b.rate], ['Meal charge', b.mealCharge], ['Prabhu charge', b.prabhu], ['Total charge', b.total]]
-    .forEach(x => { const tr = el('tr'); tr.appendChild(el('td', '', x[0])); tr.appendChild(el('td', '', tk(x[1]))); t.appendChild(tr); });
-  const tr = el('tr', 'total'); tr.appendChild(el('td', '', 'Balance')); tr.appendChild(el('td', '', tk(b.balance))); t.appendChild(tr);
-  a.appendChild(t);
-  if (b.deposits && b.deposits.length) {
-    a.appendChild(el('h2', '', ' '));
-    const d = el('table');
-    const hr = el('tr'); ['Deposit date', 'Amount (Tk)'].forEach(x => hr.appendChild(el('th', '', x))); d.appendChild(hr);
-    b.deposits.forEach(x => { const r = el('tr'); r.appendChild(el('td', '', x.label)); r.appendChild(el('td', '', tk(x.amount))); d.appendChild(r); });
-    a.appendChild(d);
+  if (!b.found) { a.appendChild(el('div', 'msg', 'Your balance is not available yet.')); }
+  else {
+    const box = el('div', 'box'); box.style.textAlign = 'center';
+    box.appendChild(el('div', 'sub', 'Current balance'));
+    const num = typeof b.balance === 'number';
+    box.appendChild(el('div', 'bal ' + (num && b.balance < 0 ? 'neg' : 'pos'), num ? 'Tk ' + tk(b.balance) : String(b.balance)));
+    box.appendChild(el('div', 'sub', num && b.balance < 0 ? 'Please deposit to clear the negative balance.' : 'Hare Krishna 🙏'));
+    a.appendChild(box);
+    const t = el('table');
+    [['Previous balance', b.prev], ['Deposit this month', b.deposit], ['Net deposit', b.net], ['Meals', b.meals],
+     ['Meal rate (Tk)', b.rate], ['Meal charge', b.mealCharge], ['Prabhu charge', b.prabhu], ['Total charge', b.total]]
+      .forEach(x => { const tr = el('tr'); tr.appendChild(el('td', '', x[0])); tr.appendChild(money(el('td'), x[1])); t.appendChild(tr); });
+    const tr = el('tr', 'total'); tr.appendChild(el('td', '', 'Balance')); tr.appendChild(el('td', '', tk(b.balance))); t.appendChild(tr);
+    a.appendChild(t);
+    if (b.deposits && b.deposits.length) {
+      const d = el('table');
+      const hr = el('tr'); ['Deposit date', 'Amount (Tk)'].forEach(x => hr.appendChild(el('th', '', x))); d.appendChild(hr);
+      b.deposits.forEach(x => { const r = el('tr'); r.appendChild(el('td', '', x.label)); r.appendChild(el('td', '', tk(x.amount))); d.appendChild(r); });
+      a.appendChild(d);
+    }
   }
+  a.appendChild(el('h2', '', '📜 My meal history'));
+  if (!DATA.history || !DATA.history.length) { a.appendChild(el('div', 'msg', 'No locked days yet.')); return; }
+  DATA.history.forEach((m, i) => {
+    const det = el('details'); det.open = i === 0;
+    det.appendChild(el('summary', '', m.month + ' - ' + (m.noon + m.night) + ' meals'));
+    const t = el('table');
+    const hr = el('tr'); ['Date', '☀ Noon', '🌙 Night'].forEach(x => hr.appendChild(el('th', '', x))); t.appendChild(hr);
+    m.rows.forEach(r => { const tr = el('tr'); [r.label, String(r.noon), String(r.night)].forEach(x => tr.appendChild(el('td', '', x))); t.appendChild(tr); });
+    const tot = el('tr', 'total'); ['Total', String(m.noon), String(m.night)].forEach(x => tot.appendChild(el('td', '', x))); t.appendChild(tot);
+    det.appendChild(t); a.appendChild(det);
+  });
 }
 
-/* ---------- 📋 menu + kitchen ---------- */
+/* ---------- 📋 menu + kitchen + Ekadashi ---------- */
 function renderMenu(a) {
   const tmr = DATA.days.find(x => x.tomorrow);
   if (tmr) {
@@ -297,14 +401,36 @@ function renderMenu(a) {
   a.appendChild(el('h2', '', '📋 Weekly menu'));
   const t = el('table');
   const hr = el('tr'); ['Day', '☀ Noon', '🌙 Night'].forEach(x => hr.appendChild(el('th', '', x))); t.appendChild(hr);
-  DATA.menu.forEach(m => { const tr = el('tr'); [m.day, m.noon || '—', m.night || '—'].forEach(x => tr.appendChild(el('td', '', x))); t.appendChild(tr); });
+  const tm = tmr ? new Date(Date.parse(tmr.k)).getUTCDay() : -1;   // 0 = Sun
+  DATA.menu.forEach((m, i) => {
+    const tr = el('tr', (tm >= 0 && (tm + 1) % 7 === i) ? 'me' : '');   // rows are Sat..Fri
+    [m.day, m.noon || '—', m.night || '—'].forEach(x => tr.appendChild(el('td', '', x)));
+    t.appendChild(tr);
+  });
   a.appendChild(t);
-  a.appendChild(el('div', 'sub', '— = regular meal'));
+  a.appendChild(el('div', 'sub', '— = regular meal · highlighted = tomorrow'));
+  if (DATA.ekadashi && DATA.ekadashi.length) {
+    a.appendChild(el('h2', '', '🌙 Ekadashi dates'));
+    const e = el('table');
+    const h2 = el('tr'); ['Date', 'Ekadashi', 'পারণ'].forEach(x => h2.appendChild(el('th', '', x))); e.appendChild(h2);
+    const today = todayKey(), next = DATA.nextEkadashi ? DATA.nextEkadashi.k : '';
+    DATA.ekadashi.forEach(x => {
+      const tr = el('tr', x.k === next ? 'next' : (x.k < today ? 'past' : ''));
+      tr.appendChild(el('td', '', x.short || x.label));
+      tr.appendChild(el('td', '', x.name + (x.k === next ? ' ← next' : '')));
+      tr.appendChild(el('td', 'nowrap', x.parana || '-'));
+      e.appendChild(tr);
+    });
+    a.appendChild(e);
+  }
 }
 
-/* ---------- start ---------- */
-TOKEN = stored();
-if (TOKEN) load(); else showLogin();
+/* ---------- start (shows the last data instantly, then refreshes) ---------- */
+TOKEN = ls('bk_token');
+if (TOKEN) {
+  try { const c = ls('bk_cache'); if (c) { DATA = JSON.parse(c); render(); } } catch (e) { DATA = null; }
+  load(!!DATA);
+} else showLogin();
 </script>
 </body>
 </html>
