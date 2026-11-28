@@ -26,7 +26,7 @@
   .top { display:flex; justify-content:space-between; align-items:center; margin:2px 0 10px; }
   .top .hi { font-size:15px; }
   .tright { display:flex; gap:8px; align-items:center; }
-  .kbtn { border:none; border-radius:20px; padding:9px 14px; font-weight:bold; font-size:14px; cursor:pointer;
+  .kbtn { border:none; border-radius:50%; width:38px; height:38px; padding:0; font-size:15px; line-height:38px; text-align:center; cursor:pointer;
           background:linear-gradient(135deg,#5a0d0d,#b30000); color:#fff; box-shadow:0 2px 6px rgba(0,0,0,.25); }
   .kbtn.on { background:linear-gradient(135deg,#b45309,#e08a1e); animation:pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 50% { box-shadow:0 0 0 6px rgba(224,138,30,.25); } }
@@ -202,8 +202,13 @@ function kirtanLabel(b) {
   b = b || document.getElementById('kbtn');
   if (!b || !k) return;
   const on = !k.paused;
-  b.textContent = on ? '⏸ Kirtan' : '▶ Kirtan';
+  b.textContent = on ? '❚❚' : '▶';
+  b.title = on ? 'Pause kirtan' : 'Play kirtan';
   b.classList.toggle('on', on);
+}
+function stopKirtan() {
+  const k = document.getElementById('kirtan');
+  if (k) { try { k.pause(); k.currentTime = 0; } catch (e) {} }
 }
 function toggleKirtan() {
   const k = document.getElementById('kirtan');
@@ -219,6 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* ---------- login ---------- */
 function showLogin(errText) {
+  stopKirtan();
   document.getElementById('nav').style.display = 'none';
   const a = app(); a.innerHTML = ''; a.className = 'fade';
   a.appendChild(el('h2', '', 'Hare Krishna 🙏'));
