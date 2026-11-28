@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Bhaktikutir Meal Entry</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7b1e1e">
+<meta charset="utf-8">
+<style>
+  :root { --maroon:#7b1e1e; --dark:#4a0f14; --gold:#ffd966; --cream:#fff8e7;
+          --noonText:#783f04; --nightText:#20124d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;
+         background:#f6f1ea; color:#222; padding-bottom:74px; }
+  header { background:var(--maroon); color:#fff; text-align:center; padding:16px 12px 0; border-bottom:4px solid var(--gold); }
+  header h1 { margin:0; color:var(--gold); font-size:23px; }
+  header p { margin:3px 0 10px; font-style:italic; font-size:14px; }
+  .marquee { overflow:hidden; white-space:nowrap; background:var(--dark); color:var(--gold); font-weight:bold; padding:6px 0; margin:0 -12px; }
+  .marquee span { display:inline-block; padding-left:100%; animation:move 9s linear infinite; }
+  @keyframes move { from { transform:translateX(-100%); } to { transform:translateX(0); } }
+  main { max-width:520px; margin:0 auto; padding:14px; }
+  h2 { color:var(--maroon); font-size:18px; margin:4px 0 10px; }
+  .hello { font-size:18px; margin:4px 0 2px; }
+  .sub { color:#666; font-size:13px; margin-bottom:12px; }
+  .box { background:#fff; border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,.08); padding:16px; margin-bottom:14px; }
+  label { display:block; font-weight:bold; margin:10px 0 6px; color:var(--maroon); }
+  select, input { width:100%; padding:12px; font-size:17px; border-radius:10px; border:1px solid #c9b9a6; background:#fff; }
+  .big { width:100%; padding:14px; margin-top:16px; font-size:18px; font-weight:bold; border:none; border-radius:12px;
+         background:var(--maroon); color:var(--gold); cursor:pointer; }
+  .err { color:#b00020; margin-top:10px; font-size:14px; min-height:18px; }
+  .card { background:#fff; border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,.08); margin-bottom:14px; overflow:hidden; }
+  .card .head { background:var(--maroon); color:#fff; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; }
+  .card.upcoming .head { background:#8a4b2a; }
+  .tag { font-size:12px; background:var(--gold); color:var(--dark); padding:3px 8px; border-radius:20px; font-weight:bold; }
+  .tag.lock { background:#ddd; color:#555; }
+  .menu { background:#fff2cc; color:#7f6000; font-size:13px; padding:6px 14px; }
+  .meals { display:flex; }
+  .meal { flex:1; padding:12px; text-align:center; }
+  .meal.noon { background:#fff6ec; border-right:3px solid #3c3c3c; }
+  .meal.night { background:#f5f2fc; }
+  .meal h3 { margin:0 0 8px; font-size:15px; }
+  .noon h3 { color:var(--noonText); } .night h3 { color:var(--nightText); }
+  .toggle { width:100%; padding:12px 0; font-size:17px; font-weight:bold; border:none; border-radius:10px; cursor:pointer; }
+  .toggle.on { background:#2e7d32; color:#fff; } .toggle.off { background:#f4cccc; color:#990000; }
+  .guests { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:10px; font-size:14px; }
+  .guests button { width:38px; height:38px; border-radius:50%; border:none; font-size:20px; font-weight:bold; background:var(--gold); color:var(--dark); cursor:pointer; }
+  .guests .n { font-size:20px; font-weight:bold; min-width:22px; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .count { font-size:12px; color:#555; text-align:center; padding:6px; border-top:1px solid #eee; }
+  details summary { cursor:pointer; font-weight:bold; color:var(--maroon); margin:6px 0 12px; font-size:15px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  th { background:var(--maroon); color:var(--gold); padding:9px 6px; font-size:14px; }
+  td { padding:9px 6px; border-bottom:1px solid #f0e6da; text-align:center; font-size:14px; }
+  td:first-child { text-align:left; font-weight:bold; }
+  tr.total td { background:var(--dark); color:var(--gold); font-weight:bold; }
+  .bal { text-align:center; font-size:34px; font-weight:bold; margin:6px 0; }
+  .pos { color:#2e7d32; } .neg { color:#c62828; }
+  .kitchen { display:flex; gap:10px; }
+  .kitchen div { flex:1; border-radius:14px; padding:14px; text-align:center; font-weight:bold; }
+  .kitchen .k1 { background:#fff6ec; color:var(--noonText); } .kitchen .k2 { background:#f5f2fc; color:var(--nightText); }
+  .kitchen b { display:block; font-size:32px; }
+  nav { position:fixed; bottom:0; left:0; right:0; display:flex; background:var(--dark); border-top:3px solid var(--gold); }
+  nav button { flex:1; background:none; border:none; color:#e8d9b0; padding:9px 0 11px; font-size:12px; cursor:pointer; }
+  nav button span { display:block; font-size:21px; }
+  nav button.act { color:var(--gold); font-weight:bold; background:#5b1418; }
+  .msg { text-align:center; padding:30px 10px; color:#555; white-space:pre-line; }
+  .link { color:var(--maroon); text-decoration:underline; cursor:pointer; font-size:13px; }
+  #toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px;
+           border-radius:24px; font-size:14px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:9; }
+  #toast.show { opacity:.95; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bhaktikutir Temple</h1>
+  <p>Bangladesh Agricultural University</p>
+  <div class="marquee"><span>✿ Hare Krishna 🙏 ✿ &nbsp;&nbsp;&nbsp; ✿ Hare Krishna 🙏 ✿</span></div>
+</header>
+<main id="app"><div class="msg">Loading… Hare Krishna 🙏</div></main>
+<nav id="nav" style="display:none">
+  <button data-t="meals"><span>🍛</span>Meals</button>
+  <button data-t="past"><span>📜</span>Past</button>
+  <button data-t="balance"><span>💰</span>Balance</button>
+  <button data-t="menu"><span>📋</span>Menu</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+/* ===== Bhaktikutir meal website - GitHub Pages version =====
+   Paste your Apps Script Web app URL (ending in /exec) below. */
+const API_URL = 'https://script.google.com/macros/s/AKfycbxZqCaOVTDVa2LoxXVGYuAlVqGd27ax_-sFgqMtOSy-g1vsPh85obZXNmvU3F8z7o6A/exec';
+
+// Works like google.script.run, but over the internet (no Google login needed)
+function makeRunner(ok, fail) {
+  return new Proxy({}, { get(_, fn) {
+    if (fn === 'withSuccessHandler') return h => makeRunner(h, fail);
+    if (fn === 'withFailureHandler') return h => makeRunner(ok, h);
+    return (...args) => {
+      fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+        .then(r => r.json())
+        .then(j => { if (j.ok) { if (ok) ok(j.data); } else if (fail) fail(new Error(j.error)); })
+        .catch(e => { if (fail) fail(new Error('Could not connect. Check your internet and try again.')); });
+    };
+  } });
+}
+window.google = { script: { run: makeRunner(null, null) } };
+</script>
+<script>
+let TOKEN = null, DATA = null, TAB = 'meals';
+const app = () => document.getElementById('app');
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+function toast(t) {
+  const x = document.getElementById('toast');
+  x.textContent = t; x.classList.add('show');
+  clearTimeout(x._t); x._t = setTimeout(() => x.classList.remove('show'), 2300);
+}
+function store(v) { try { v ? localStorage.setItem('bk_token', v) : localStorage.removeItem('bk_token'); } catch (e) {} }
+function stored() { try { return localStorage.getItem('bk_token'); } catch (e) { return null; } }
+function tk(n) { return typeof n === 'number' ? n.toLocaleString('en-IN') : (n === '' || n == null ? '-' : String(n)); }
+
+/* ---------- login ---------- */
+function showLogin(errText) {
+  document.getElementById('nav').style.display = 'none';
+  const a = app(); a.innerHTML = '';
+  a.appendChild(el('div', 'hello', 'Hare Krishna 🙏'));
+  a.appendChild(el('div', 'sub', 'Log in once - your phone will remember you.'));
+  const box = el('div', 'box');
+  box.appendChild(el('label', '', 'Your name'));
+  const sel = el('select'); sel.appendChild(el('option', '', 'Loading names…')); box.appendChild(sel);
+  box.appendChild(el('label', '', 'PIN (4 digits, from the manager)'));
+  const pin = el('input'); pin.type = 'password'; pin.inputMode = 'numeric'; pin.maxLength = 8; pin.autocomplete = 'off';
+  box.appendChild(pin);
+  const btn = el('button', 'big', 'Log in'); box.appendChild(btn);
+  const err = el('div', 'err', errText || ''); box.appendChild(err);
+  a.appendChild(box);
+  google.script.run.withSuccessHandler(names => {
+    sel.innerHTML = '';
+    const first = el('option', '', '— choose your name —'); first.value = ''; sel.appendChild(first);
+    names.forEach(n => { const o = el('option', '', n); o.value = n; sel.appendChild(o); });
+  }).withFailureHandler(e => { err.textContent = e.message || e; }).getNames();
+  btn.onclick = () => {
+    if (!sel.value) { err.textContent = 'Please choose your name.'; return; }
+    if (!pin.value) { err.textContent = 'Please type your PIN.'; return; }
+    btn.disabled = true; err.textContent = 'Checking…';
+    google.script.run
+      .withSuccessHandler(r => { TOKEN = r.token; store(r.token); toast('Hare Krishna, ' + r.name + ' 🙏'); load(); })
+      .withFailureHandler(e => { btn.disabled = false; err.textContent = e.message || e; })
+      .login(sel.value, pin.value);
+  };
+}
+function logout() {
+  if (TOKEN) google.script.run.logout(TOKEN);
+  TOKEN = null; store(null); DATA = null; showLogin();
+}
+
+/* ---------- data ---------- */
+function load() {
+  google.script.run.withSuccessHandler(d => { DATA = d; render(); }).withFailureHandler(fail).getData(TOKEN);
+}
+function fail(e) {
+  const m = e && e.message ? e.message : String(e);
+  if (m.indexOf('LOGIN') >= 0) { store(null); TOKEN = null; showLogin('Please log in again.'); return; }
+  app().innerHTML = ''; app().appendChild(el('div', 'msg', '⚠ ' + m));
+}
+
+function render() {
+  const nav = document.getElementById('nav');
+  nav.style.display = 'flex';
+  nav.querySelectorAll('button').forEach(b => { b.classList.toggle('act', b.dataset.t === TAB); b.onclick = () => { TAB = b.dataset.t; render(); window.scrollTo(0, 0); }; });
+  const a = app(); a.innerHTML = '';
+  const top = el('div', 'sub');
+  top.appendChild(document.createTextNode('Hare Krishna, '));
+  top.appendChild(el('b', '', DATA.name));
+  top.appendChild(document.createTextNode(' 🙏   ·   '));
+  const out = el('span', 'link', 'Log out'); out.onclick = logout; top.appendChild(out);
+  a.appendChild(top);
+  ({ meals: renderMeals, past: renderPast, balance: renderBalance, menu: renderMenu })[TAB](a);
+  const f = el('div', 'sub', 'Manager: ' + (DATA.manager || '-') + (DATA.phone ? ' · ' + DATA.phone : ''));
+  f.style.textAlign = 'center'; f.style.marginTop = '18px'; a.appendChild(f);
+}
+
+/* ---------- 🍛 meals ---------- */
+function renderMeals(a) {
+  a.appendChild(el('h2', '', '🍛 My meals'));
+  a.appendChild(el('div', 'sub', 'Changes close at ' + DATA.deadline + ' the night before. Each tap is saved.'));
+  const next = DATA.days.filter(x => x.tomorrow), later = DATA.days.filter(x => !x.tomorrow);
+  next.forEach(d => a.appendChild(card(d, false)));
+  if (later.length) {
+    const det = el('details');
+    det.appendChild(el('summary', '', '📅 Upcoming days (' + later.length + ') - set ahead for travel or guests'));
+    later.forEach(d => det.appendChild(card(d, true)));
+    a.appendChild(det);
+  }
+}
+function card(day, upcoming) {
+  const c = el('div', 'card' + (upcoming ? ' upcoming' : ''));
+  const h = el('div', 'head');
+  h.appendChild(el('b', '', day.label));
+  h.appendChild(el('span', 'tag' + (day.locked ? ' lock' : ''), day.locked ? '🔒 Locked' : (upcoming ? 'Open' : 'Tomorrow')));
+  c.appendChild(h);
+  const m = [];
+  if (day.menu[0]) m.push('☀ ' + day.menu[0]);
+  if (day.menu[1]) m.push('🌙 ' + day.menu[1]);
+  if (m.length) c.appendChild(el('div', 'menu', 'Menu: ' + m.join('  ·  ')));
+  const row = el('div', 'meals');
+  row.appendChild(mealBox(day, 'noon', '☀ Noon'));
+  row.appendChild(mealBox(day, 'night', '🌙 Night'));
+  c.appendChild(row);
+  c.appendChild(el('div', 'count', 'Total for kitchen: Noon ' + day.totals[0] + ' · Night ' + day.totals[1]));
+  return c;
+}
+function mealBox(day, which, title) {
+  const v = day[which];
+  const box = el('div', 'meal ' + which);
+  box.appendChild(el('h3', '', title));
+  const t = el('button', 'toggle ' + (v[0] ? 'on' : 'off'), v[0] ? '✔ ON' : '✖ OFF');
+  t.disabled = day.locked;
+  t.onclick = () => { v[0] = !v[0]; if (!v[0]) v[1] = 0; save(day); };
+  box.appendChild(t);
+  const g = el('div', 'guests');
+  const minus = el('button', '', '−'), plus = el('button', '', '+');
+  minus.disabled = day.locked || !v[0] || v[1] <= 0;
+  plus.disabled = day.locked || !v[0] || v[1] >= 9;
+  minus.onclick = () => { v[1]--; save(day); };
+  plus.onclick = () => { v[1]++; save(day); };
+  g.appendChild(el('span', '', 'Guests'));
+  g.appendChild(minus); g.appendChild(el('span', 'n', String(v[1]))); g.appendChild(plus);
+  box.appendChild(g);
+  return box;
+}
+function save(day) {
+  render(); toast('Saving…');
+  google.script.run
+    .withSuccessHandler(u => { const i = DATA.days.findIndex(x => x.k === u.k); if (i >= 0) DATA.days[i] = u; render(); toast('Saved ✓  Hare Krishna 🙏'); })
+    .withFailureHandler(e => { const m = e.message || String(e); if (m.indexOf('LOGIN') >= 0) return fail(e); toast('⚠ ' + m); load(); })
+    .saveMeal(TOKEN, day.k, [day.noon[0], day.noon[1], day.night[0], day.night[1]]);
+}
+
+/* ---------- 📜 past ---------- */
+function renderPast(a) {
+  const p = DATA.past;
+  a.appendChild(el('h2', '', '📜 My past meals - ' + p.month));
+  if (!p.rows.length) { a.appendChild(el('div', 'msg', 'No locked days this month yet.')); return; }
+  const t = el('table');
+  const hr = el('tr'); ['Date', '☀ Noon', '🌙 Night'].forEach(x => hr.appendChild(el('th', '', x))); t.appendChild(hr);
+  const tot = el('tr', 'total');
+  [ 'Total (' + (p.noon + p.night) + ' meals)', String(p.noon), String(p.night) ].forEach(x => tot.appendChild(el('td', '', x)));
+  t.appendChild(tot);
+  p.rows.forEach(r => { const tr = el('tr'); [r.label, String(r.noon), String(r.night)].forEach(x => tr.appendChild(el('td', '', x))); t.appendChild(tr); });
+  a.appendChild(t);
+}
+
+/* ---------- 💰 balance ---------- */
+function renderBalance(a) {
+  const b = DATA.balance;
+  a.appendChild(el('h2', '', '💰 My balance - ' + (b.month || '')));
+  if (!b.found) { a.appendChild(el('div', 'msg', 'Your balance is not available yet.')); return; }
+  const box = el('div', 'box');
+  box.appendChild(el('div', 'sub', 'Current balance'));
+  const num = typeof b.balance === 'number';
+  const big = el('div', 'bal ' + (num && b.balance < 0 ? 'neg' : 'pos'), num ? 'Tk ' + tk(b.balance) : String(b.balance));
+  box.appendChild(big);
+  box.appendChild(el('div', 'sub', num && b.balance < 0 ? 'Please deposit to clear the negative balance.' : 'Hare Krishna 🙏'));
+  box.firstChild.style.textAlign = 'center'; box.lastChild.style.textAlign = 'center';
+  a.appendChild(box);
+  const t = el('table');
+  [['Previous balance', b.prev], ['Deposit this month', b.deposit], ['Net deposit', b.net], ['Meals', b.meals],
+   ['Meal rate (Tk)', b.rate], ['Meal charge', b.mealCharge], ['Prabhu charge', b.prabhu], ['Total charge', b.total]]
+    .forEach(x => { const tr = el('tr'); tr.appendChild(el('td', '', x[0])); tr.appendChild(el('td', '', tk(x[1]))); t.appendChild(tr); });
+  const tr = el('tr', 'total'); tr.appendChild(el('td', '', 'Balance')); tr.appendChild(el('td', '', tk(b.balance))); t.appendChild(tr);
+  a.appendChild(t);
+  if (b.deposits && b.deposits.length) {
+    a.appendChild(el('h2', '', ' '));
+    const d = el('table');
+    const hr = el('tr'); ['Deposit date', 'Amount (Tk)'].forEach(x => hr.appendChild(el('th', '', x))); d.appendChild(hr);
+    b.deposits.forEach(x => { const r = el('tr'); r.appendChild(el('td', '', x.label)); r.appendChild(el('td', '', tk(x.amount))); d.appendChild(r); });
+    a.appendChild(d);
+  }
+}
+
+/* ---------- 📋 menu + kitchen ---------- */
+function renderMenu(a) {
+  const tmr = DATA.days.find(x => x.tomorrow);
+  if (tmr) {
+    a.appendChild(el('h2', '', '🍳 Kitchen count - ' + tmr.label));
+    const k = el('div', 'kitchen');
+    const k1 = el('div', 'k1', '☀ Noon'); k1.appendChild(el('b', '', String(tmr.totals[0])));
+    const k2 = el('div', 'k2', '🌙 Night'); k2.appendChild(el('b', '', String(tmr.totals[1])));
+    k.appendChild(k1); k.appendChild(k2); a.appendChild(k);
+    a.appendChild(el('div', 'sub', tmr.locked ? 'Final count (locked).' : 'Live - can still change until ' + DATA.deadline + ' tonight.'));
+  }
+  a.appendChild(el('h2', '', '📋 Weekly menu'));
+  const t = el('table');
+  const hr = el('tr'); ['Day', '☀ Noon', '🌙 Night'].forEach(x => hr.appendChild(el('th', '', x))); t.appendChild(hr);
+  DATA.menu.forEach(m => { const tr = el('tr'); [m.day, m.noon || '—', m.night || '—'].forEach(x => tr.appendChild(el('td', '', x))); t.appendChild(tr); });
+  a.appendChild(t);
+  a.appendChild(el('div', 'sub', '— = regular meal'));
+}
+
+/* ---------- start ---------- */
+TOKEN = stored();
+if (TOKEN) load(); else showLogin();
+</script>
+</body>
+</html>
