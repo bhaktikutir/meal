@@ -127,6 +127,24 @@
   nav button.act { color:var(--gold); font-weight:bold; }
   nav button.act .ico { border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,217,102,.25), 0 2px 8px rgba(0,0,0,.4); }
   .msg { text-align:center; padding:30px 10px; color:#555; white-space:pre-line; }
+  .hk { position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
+        background:radial-gradient(circle at 50% 42%, #8a2424, #4a0f14 72%); animation:fade .3s ease; }
+  .hk[hidden] { display:none; }
+  .hk-center { text-align:center; }
+  .hk-title { color:var(--gold); font-size:26px; font-weight:bold; text-shadow:0 2px 6px rgba(0,0,0,.4); margin-bottom:24px; }
+  .hk-ring { position:relative; width:180px; height:180px; margin:0 auto; border-radius:50%; box-shadow:0 0 40px rgba(255,217,102,.18); }
+  .hk-ring svg { width:180px; height:180px; transform:rotate(-90deg); filter:drop-shadow(0 0 6px rgba(255,217,102,.55)); }
+  .hk-in { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .hk-word { color:#fff3c4; font-size:16px; letter-spacing:.3px; }
+  .hk-num { color:var(--gold); font-size:44px; font-weight:bold; line-height:1.1; text-shadow:0 0 12px rgba(255,217,102,.45); }
+  .hk-num.bump { animation:hkBump .45s ease-out; }
+  @keyframes hkBump { 0% { transform:scale(1); } 35% { transform:scale(1.38); } 100% { transform:scale(1); } }
+  .hk-ring.flash { animation:hkFlash .45s ease-out; }
+  @keyframes hkFlash { 0% { box-shadow:0 0 40px rgba(255,217,102,.18); } 30% { box-shadow:0 0 60px 12px rgba(255,217,102,.45); } 100% { box-shadow:0 0 40px rgba(255,217,102,.18); } }
+  .hk-sp { position:absolute; width:7px; height:7px; border-radius:50%; background:var(--gold); left:50%; top:50%; margin:-3.5px;
+           box-shadow:0 0 6px var(--gold); animation:hkSp .7s ease-out forwards; }
+  @keyframes hkSp { to { transform:translate(var(--x), var(--y)) scale(.2); opacity:0; } }
+  .hk-sub { color:#f3dcc0; font-size:14px; margin-top:24px; }
   #toast { position:fixed; left:50%; bottom:104px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px; border-radius:24px; font-size:14px; opacity:0; transition:opacity .3s; pointer-events:none; z-index:9; white-space:nowrap; }
   #toast.show { opacity:.95; }
 </style>
@@ -150,6 +168,18 @@
   <button data-t="menu"><i class="ico"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8.5 7.5h7M8.5 11h7"/></svg></i>Menu</button>
 </nav>
 <div id="toast"></div>
+<div id="hk" class="hk" hidden>
+  <div class="hk-center">
+    <div class="hk-title">Bhaktikutir Temple</div>
+    <div class="hk-ring" id="hkRing">
+      <svg viewBox="0 0 120 120"><defs><linearGradient id="hkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset="1" stop-color="#e0a82e"/></linearGradient></defs>
+        <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,217,102,.16)" stroke-width="7"/>
+        <circle id="hkProg" cx="60" cy="60" r="52" fill="none" stroke="url(#hkg)" stroke-width="7" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+      <div class="hk-in"><div class="hk-word">Hare Krishna</div><div class="hk-num" id="hkCount">0</div></div>
+    </div>
+    <div class="hk-sub">loading your meals…</div>
+  </div>
+</div>
 <audio id="kirtan" src="kirtan.mp3" preload="none"></audio>
 <audio id="chime" src="hare_krishna.mp3" preload="auto"></audio>
 
@@ -231,6 +261,43 @@ document.addEventListener('DOMContentLoaded', () => {
   ['play', 'pause', 'ended'].forEach(ev => k.addEventListener(ev, () => { if (ev === 'ended') k.currentTime = 0; kirtanLabel(); }));
 });
 
+/* ---------- Hare Krishna counting while loading (gold ring fills → count bumps) ---------- */
+let hkRaf = null;
+function hkStart() {
+  const o = document.getElementById('hk');
+  if (!o || hkRaf) return;
+  o.hidden = false;
+  const prog = document.getElementById('hkProg'), num = document.getElementById('hkCount'), ring = document.getElementById('hkRing');
+  const C = 326.7, D = 1200;
+  let n = 0, t0 = performance.now();
+  num.textContent = '0';
+  const burst = () => {
+    for (let i = 0; i < 10; i++) {
+      const a = i / 10 * Math.PI * 2, s = el('div', 'hk-sp');
+      s.style.setProperty('--x', Math.cos(a) * 104 + 'px'); s.style.setProperty('--y', Math.sin(a) * 104 + 'px');
+      ring.appendChild(s); setTimeout(() => s.remove(), 750);
+    }
+  };
+  const frame = t => {
+    let p = (t - t0) / D;
+    if (p >= 1) {
+      n++; num.textContent = n;
+      [num, ring].forEach(x => { x.classList.remove(x === num ? 'bump' : 'flash'); void x.offsetWidth; x.classList.add(x === num ? 'bump' : 'flash'); });
+      burst(); t0 = t; p = 0;
+    }
+    const e = 1 - Math.pow(1 - p, 2);
+    prog.setAttribute('stroke-dashoffset', (C * (1 - e)).toFixed(1));
+    hkRaf = requestAnimationFrame(frame);
+  };
+  hkRaf = requestAnimationFrame(frame);
+}
+function hkStop() {
+  if (hkRaf) cancelAnimationFrame(hkRaf);
+  hkRaf = null;
+  const o = document.getElementById('hk');
+  if (o) { o.hidden = true; o.querySelectorAll('.hk-sp').forEach(x => x.remove()); }
+}
+
 /* ---------- login ---------- */
 function showLogin(errText) {
   stopKirtan();
@@ -255,13 +322,13 @@ function showLogin(errText) {
   btn.onclick = () => {
     if (!sel.value) { err.textContent = 'Please choose your name.'; return; }
     if (!pin.value) { err.textContent = 'Please type your PIN.'; return; }
-    btn.disabled = true; err.textContent = 'Checking…';
+    btn.disabled = true; err.textContent = ''; hkStart();
     google.script.run
       .withSuccessHandler(r => {
         TOKEN = r.token; ls('bk_token', r.token); toast('Hare Krishna, ' + r.name + ' 🙏');
-        if (r.data) { DATA = r.data; cacheData(); TAB = 'meals'; render(); } else load();   // data comes with the login
+        if (r.data) { hkStop(); DATA = r.data; cacheData(); TAB = 'meals'; render(); } else load();   // data comes with the login
       })
-      .withFailureHandler(e => { btn.disabled = false; err.textContent = e.message || e; })
+      .withFailureHandler(e => { hkStop(); btn.disabled = false; err.textContent = e.message || e; })
       .login(sel.value, pin.value);
   };
 }
@@ -273,11 +340,12 @@ function logout() {
 
 /* ---------- data ---------- */
 function load(quiet, announce) {
-  if (!quiet && !DATA) { app().innerHTML = ''; app().appendChild(el('div', 'msg', 'Loading… Hare Krishna 🙏')); }
-  google.script.run.withSuccessHandler(d => { DATA = d; cacheData(); render(); if (announce) toast('Updated ✓'); })
+  if (!quiet && !DATA) { app().innerHTML = ''; hkStart(); }
+  google.script.run.withSuccessHandler(d => { hkStop(); DATA = d; cacheData(); render(); if (announce) toast('Updated ✓'); })
     .withFailureHandler(fail).getData(TOKEN);
 }
 function fail(e) {
+  hkStop();
   const m = e && e.message ? e.message : String(e);
   if (m.indexOf('LOGIN') >= 0) { ls('bk_token', null); ls('bk_cache', null); TOKEN = null; DATA = null; showLogin('Please log in again.'); return; }
   if (DATA) { toast('⚠ ' + m); return; }
