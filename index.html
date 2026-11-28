@@ -62,6 +62,13 @@
   .count { font-size:12px; color:#555; text-align:center; padding:7px; border-top:1px solid #eee; }
   details > summary { cursor:pointer; font-weight:bold; color:var(--maroon); margin:6px 0 12px; font-size:15px; list-style:none; }
   details > summary::before { content:'▸ '; } details[open] > summary::before { content:'▾ '; }
+  details > summary::-webkit-details-marker { display:none; }
+  summary.upbtn { display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:linear-gradient(135deg,#8a4b2a,#6b2a18); color:#fff;
+                  padding:14px 16px; border-radius:16px; box-shadow:0 3px 10px rgba(107,42,24,.3); margin:4px 0 14px; font-size:16px; }
+  summary.upbtn::before { content:'▸'; color:var(--gold); font-size:18px; transition:transform .2s; }
+  details[open] > summary.upbtn::before { content:'▸'; transform:rotate(90deg); }
+  summary.upbtn .pill { background:var(--gold); color:var(--dark); border-radius:20px; padding:1px 10px; font-size:13px; }
+  summary.upbtn small { flex-basis:100%; font-weight:normal; font-size:12px; opacity:.85; padding-left:26px; }
   /* tables */
   table { width:100%; border-collapse:collapse; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.07); margin-bottom:14px; }
   th { background:var(--maroon); color:var(--gold); padding:9px 6px; font-size:13px; }
@@ -271,7 +278,11 @@ function renderMeals(a) {
   if (later.length) {
     const det = el('details'); det.open = UP_OPEN;
     det.addEventListener('toggle', () => { UP_OPEN = det.open; });
-    det.appendChild(el('summary', '', '📅 Upcoming days (' + later.length + ') - set ahead for travel or guests'));
+    const sm = el('summary', 'upbtn');
+    sm.appendChild(el('span', '', '📅 Upcoming Meals'));
+    sm.appendChild(el('span', 'pill', String(later.length)));
+    sm.appendChild(el('small', '', 'Set ahead for travel or guests'));
+    det.appendChild(sm);
     later.forEach(d => det.appendChild(card(d, true)));
     a.appendChild(det);
   }
