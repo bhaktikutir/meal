@@ -193,6 +193,13 @@
   .dl { display:flex; justify-content:space-between; font-size:13px; padding:3px 0; color:#444; }
   .dl.sep { border-top:1px dashed #d8c7b0; margin-top:3px; padding-top:5px; font-weight:bold; color:#222; }
   .dl.grand b { font-size:16px; }
+  .mini { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px; }
+  .mini button { text-align:left; background:#fff; border:1.5px solid #f0d58a; border-radius:14px; padding:10px 12px;
+                 box-shadow:0 2px 8px rgba(120,60,20,.08); cursor:pointer; font:inherit; color:inherit; }
+  .mini button:active { transform:scale(.98); }
+  .mini .l { font-size:12.5px; color:#7a5a3a; } .mini .v { font-size:22px; font-weight:bold; line-height:1.25; }
+  .mini .mm { color:var(--brand,#8c1f24); }
+  .mini .s { font-size:11px; color:#9a7a5a; }
   .neg { color:var(--red); font-weight:bold; } .pos { color:var(--green); }
   .bal { text-align:center; font-size:36px; font-weight:bold; margin:4px 0; }
   .kitchen { display:flex; gap:10px; margin-bottom:6px; }
@@ -499,7 +506,24 @@ function renderFooter(a) {
 }
 
 /* ---------- 🍛 meals ---------- */
+function renderMini(a) {   // "My balance" + "My meals" tiles at the top of the home screen; tap → Balance page
+  const b = DATA.balance; if (!b || !b.found) return;
+  const mon = String(b.month || '').split(' ')[0].slice(0, 3);
+  const box = el('div', 'mini');
+  const tile = (label, value, cls, sub) => {
+    const t = el('button'); t.type = 'button';
+    t.appendChild(el('div', 'l', label)); t.appendChild(el('div', 'v ' + cls, value)); t.appendChild(el('div', 's', sub));
+    t.onclick = () => { TAB = 'balance'; render(); window.scrollTo(0, 0); };
+    box.appendChild(t);
+  };
+  const num = typeof b.balance === 'number';
+  tile('💰 My balance', num ? 'Tk ' + tk(b.balance) : tk(b.balance), num && b.balance < 0 ? 'neg' : 'pos',
+       num && b.balance < 0 ? 'Please deposit' : 'after this month\'s meals');
+  tile('🍛 My meals', tk(b.meals), 'mm', 'this month' + (mon ? ' · ' + mon : ''));
+  a.appendChild(box);
+}
 function renderMeals(a) {
+  renderMini(a);
   (DATA.notices || []).forEach(x => {
     const box = el('div', 'notice custom');
     box.appendChild(el('div', 'ic', x.icon));
