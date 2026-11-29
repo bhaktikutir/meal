@@ -580,9 +580,21 @@ function renderBalance(a) {
 
 /* ---------- 📋 menu + kitchen + Ekadashi ---------- */
 function renderMenu(a) {
+  const td = DATA.today;
+  if (td) {
+    a.appendChild(el('h2', '', '🍽 Today\'s meal count - ' + td.label));
+    const k = el('div', 'kitchen');
+    const k1 = el('div', 'k1', '☀ Noon'); k1.appendChild(el('b', '', String(td.noon)));
+    const k2 = el('div', 'k2', '🌙 Night'); k2.appendChild(el('b', '', String(td.night)));
+    k.appendChild(k1); k.appendChild(k2); a.appendChild(k);
+    const mm = [];
+    if (td.menu && td.menu[0]) mm.push('☀ ' + td.menu[0]);
+    if (td.menu && td.menu[1]) mm.push('🌙 ' + td.menu[1]);
+    a.appendChild(el('div', 'sub', '🔒 Final (locked last night)' + (mm.length ? ' · ' + mm.join(' · ') : '')));
+  }
   const tmr = DATA.days.find(x => x.tomorrow);
   if (tmr) {
-    a.appendChild(el('h2', '', '🍳 Kitchen count - ' + tmr.label));
+    a.appendChild(el('h2', '', '🍳 Tomorrow\'s count - ' + tmr.label));
     const k = el('div', 'kitchen');
     const k1 = el('div', 'k1', '☀ Noon'); k1.appendChild(el('b', '', String(tmr.totals[0])));
     const k2 = el('div', 'k2', '🌙 Night'); k2.appendChild(el('b', '', String(tmr.totals[1])));
