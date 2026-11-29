@@ -21,22 +21,77 @@
   .photos img { width:100%; height:128px; object-fit:cover; border-radius:14px; border:3px solid var(--gold); box-shadow:0 3px 10px rgba(0,0,0,.18); background:#eee; }
   .photos img:only-of-type { grid-column:1 / -1; height:170px; }   /* one picture → full width */
   .top { min-height:84px; }
-  .bhakta { flex:1; display:flex; justify-content:center; align-items:center; min-width:56px; pointer-events:none; }
-  .bhakta svg { width:58px; height:80px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));
+  .bhakta { flex:1; position:relative; align-self:stretch; min-width:110px; min-height:84px; pointer-events:none; }
+  .bhakta svg { position:absolute; left:50%; bottom:2px; margin-left:-24px; }
+  .bhakta svg { width:48px; height:80px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));
                 transform:translateY(24px) scale(.3); opacity:0; transition:transform .5s cubic-bezier(.34,1.56,.64,1), opacity .3s; }
+  .bhakta svg { overflow:visible; }
   body.kirtan-on .bhakta svg { transform:translateY(0) scale(1); opacity:1; }
-  body.kirtan-on .bhakta .bd { transform-origin:60px 150px; animation:bkSw 1.2s ease-in-out infinite; }
-  body.kirtan-on .bhakta .al { transform-origin:47px 74px; animation:bkAl 1.2s ease-in-out infinite; }
-  body.kirtan-on .bhakta .ar { transform-origin:73px 74px; animation:bkAr 1.2s ease-in-out infinite; }
-  body.kirtan-on .bhakta .hd { transform-origin:60px 58px; animation:bkHd 1.2s ease-in-out infinite; }
-  body.kirtan-on .bhakta .lg1 { transform-origin:54px 128px; animation:bkLg .6s ease-in-out infinite alternate; }
-  body.kirtan-on .bhakta .lg2 { transform-origin:66px 128px; animation:bkLg .6s ease-in-out infinite alternate-reverse; }
-  @keyframes bkSw { 0%,100% { transform:rotate(-6deg) translateY(0); } 25% { transform:rotate(0) translateY(-6px); } 50% { transform:rotate(6deg) translateY(0); } 75% { transform:rotate(0) translateY(-6px); } }
-  @keyframes bkAl { 0%,100% { transform:rotate(0); } 50% { transform:rotate(-28deg); } }
-  @keyframes bkAr { 0%,100% { transform:rotate(-28deg); } 50% { transform:rotate(0); } }
-  @keyframes bkHd { 0%,100% { transform:rotate(5deg); } 50% { transform:rotate(-5deg); } }
-  @keyframes bkLg { from { transform:rotate(-6deg); } to { transform:rotate(8deg); } }
-  @media (prefers-reduced-motion: reduce) { .bhakta * { animation:none !important; } }
+  /* ---- kirtan dance: 5 stages that build up (slow → walk → fast → spin → fastest) ---- */
+  body.kirtan-on { --t:1; }
+  .bhakta .b1 { --o:-1; --h:0; } .bhakta .b2 { --o:1; --h:1; }
+  body.kirtan-on .bhakta svg { translate:calc(var(--o) * 15px) 0; scale:calc(var(--o) * -1) 1; }
+  body.kirtan-on .bhakta .bd, body.kirtan-on .bhakta .mb { transform-origin:60px 188px; animation:bkSw calc(1.6s * var(--t)) ease-in-out infinite; }
+  body.kirtan-on .bhakta .mb { animation-delay:calc(-.8s * var(--t)); }
+  body.kirtan-on .bhakta .al { transform-origin:48px 70px; animation:bkAl calc(1.6s * var(--t)) ease-in-out infinite; }
+  body.kirtan-on .bhakta .ar { transform-origin:72px 70px; animation:bkAr calc(1.6s * var(--t)) ease-in-out infinite; }
+  body.kirtan-on .bhakta .hd { transform-origin:60px 58px; animation:bkHd calc(1.6s * var(--t)) ease-in-out infinite; }
+  body.kirtan-on .bhakta .gl { transform-origin:60px 64px; animation:bkGl calc(1.6s * var(--t)) ease-in-out infinite; }
+  body.kirtan-on .bhakta .lf { transform-origin:66px 150px; animation:stepL calc(.8s * var(--t)) ease-in-out infinite alternate; }
+  body.kirtan-on .bhakta .mh { transform-origin:60px 58px; animation:mdH calc(.8s * var(--t)) ease-in-out infinite; }
+  body.kirtan-on .bhakta .mal { transform-origin:46px 68px; animation:mdL calc(.4s * var(--t)) ease-in infinite alternate; }
+  body.kirtan-on .bhakta .mar { transform-origin:74px 68px; animation:mdR calc(.4s * var(--t)) ease-in infinite alternate-reverse; }
+  body.kirtan-on .bhakta .mlf { transform-origin:67px 150px; animation:stepL calc(.8s * var(--t)) ease-in-out infinite alternate-reverse; }
+  /* 1 slow, standing face to face */
+  body.kirtan-on.st1 { --t:1.7; }
+  /* 2 walking ahead together (turn round at the end) */
+  body.kirtan-on.st2 { --t:1.1; }
+  body.kirtan-on.st2 .bhakta svg { animation:walk 9s linear infinite; }
+  body.kirtan-on.st2 .bhakta .lf, body.kirtan-on.st2 .bhakta .mlf { animation-name:walkL; }
+  /* 3 faster, face to face with little hops */
+  body.kirtan-on.st3 { --t:.7; }
+  body.kirtan-on.st3 .bhakta .bd, body.kirtan-on.st3 .bhakta .mb { animation-name:bkSw, hop; animation-duration:calc(1.6s * var(--t)), calc(.8s * var(--t)); animation-timing-function:ease-in-out; animation-iteration-count:infinite; }
+  body.kirtan-on.st3 .bhakta .lf, body.kirtan-on.st3 .bhakta .mlf { animation-name:walkL; }
+  /* 4 spin round each other */
+  body.kirtan-on.st4 { --t:.8; }
+  body.kirtan-on.st4 .bhakta svg { animation:orbit 4s linear infinite; animation-delay:calc(var(--h) * -2s); }
+  /* 5 fastest: whirling spin with high jumps and kicks */
+  body.kirtan-on.st5 { --t:.55; }
+  body.kirtan-on.st5 .bhakta svg { animation:orbit 2.4s linear infinite; animation-delay:calc(var(--h) * -1.2s); }
+  body.kirtan-on.st5 .bhakta .bd, body.kirtan-on.st5 .bhakta .mb { animation-name:bkSw, jump; animation-duration:calc(1.6s * var(--t)), .7s; animation-timing-function:ease-in-out; animation-iteration-count:infinite; animation-delay:0s, calc(var(--h) * -.35s); }
+  body.kirtan-on.st5 .bhakta .lf { animation:kick .7s ease-in-out infinite; }
+  body.kirtan-on.st5 .bhakta .mlf { animation:kick .7s ease-in-out infinite; animation-delay:-.35s; }
+  @keyframes bkSw { 0%,100% { transform:rotate(-4deg) translateY(0); } 25% { transform:rotate(0) translateY(-5px); } 50% { transform:rotate(4deg) translateY(0); } 75% { transform:rotate(0) translateY(-5px); } }
+  @keyframes bkAl { 0%,100% { transform:rotate(-8deg); } 50% { transform:rotate(10deg); } }
+  @keyframes bkAr { 0%,100% { transform:rotate(10deg); } 50% { transform:rotate(-8deg); } }
+  @keyframes bkHd { 0%,100% { transform:rotate(-6deg); } 50% { transform:rotate(6deg); } }
+  @keyframes bkGl { 0%,100% { transform:rotate(6deg); } 50% { transform:rotate(-6deg); } }
+  @keyframes stepL { from { transform:rotate(3deg); } to { transform:rotate(-8deg) translateY(-1.5px); } }
+  @keyframes walkL { from { transform:rotate(10deg); } to { transform:rotate(-20deg) translateY(-3px); } }
+  @keyframes walk {
+    0%   { translate:calc(var(--o) * -17px - 8px) 0; scale:1 1; }
+    46%  { translate:calc(var(--o) * -17px + 8px) 0; scale:1 1; }
+    50%  { translate:calc(var(--o) * -17px + 8px) 0; scale:-1 1; }
+    96%  { translate:calc(var(--o) * -17px - 8px) 0; scale:-1 1; }
+    100% { translate:calc(var(--o) * -17px - 8px) 0; scale:1 1; } }
+  @keyframes hop { 0%,100% { translate:0 0; } 50% { translate:0 -7px; } }
+  @keyframes orbit {
+    0%    { translate:20px 0;      scale:-.97 .97;   rotate:8deg;  z-index:2; }
+    12.5% { translate:14px 3px;    scale:-1.03 1.03; rotate:6deg;  z-index:2; }
+    22%   { translate:5px 3.9px;   scale:-1.07 1.07; rotate:2deg;  z-index:2; }
+    28%   { translate:-5px 3.9px;  scale:1.07 1.07;  rotate:-2deg; z-index:2; }
+    37.5% { translate:-14px 3px;   scale:1.03 1.03;  rotate:-6deg; z-index:2; }
+    50%   { translate:-20px 0;     scale:.97 .97;    rotate:-8deg; z-index:1; }
+    62.5% { translate:-14px -3px;  scale:.91 .91;    rotate:-6deg; z-index:1; }
+    72%   { translate:-5px -3.9px; scale:.87 .87;    rotate:-2deg; z-index:1; }
+    78%   { translate:5px -3.9px;  scale:-.87 .87;   rotate:2deg;  z-index:1; }
+    87.5% { translate:14px -3px;   scale:-.91 .91;   rotate:6deg;  z-index:1; }
+    100%  { translate:20px 0;      scale:-.97 .97;   rotate:8deg;  z-index:2; } }
+  @keyframes jump { 0%,100% { translate:0 0; } 12% { translate:0 1.5px; } 45% { translate:0 -16px; } 60% { translate:0 -14px; } 85% { translate:0 0; } 92% { translate:0 1.5px; } }
+  @keyframes kick { 0%,100% { transform:rotate(-2deg); } 50% { transform:rotate(-32deg) translateY(-4px); } }
+  @keyframes mdH { 0%,100% { transform:rotate(-5deg); } 50% { transform:rotate(5deg); } }
+  @keyframes mdL { from { transform:rotate(0); } to { transform:rotate(14deg); } }
+  @keyframes mdR { from { transform:rotate(0); } to { transform:rotate(-14deg); } }
   main { max-width:520px; margin:0 auto; padding:12px 14px; }
   .fade { animation:fade .35s ease; }
   @keyframes fade { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
@@ -253,8 +308,19 @@ function chime() {   // "Hare Krishna" once after a save (not more than every 3 
   try { c.volume = 0.6; c.currentTime = 0; const p = c.play(); if (p) p.catch(() => {}); } catch (e) {}
 }
 // The little bhakta dances (next to the play button) while the kirtan plays
-const BHAKTA = '<svg viewBox="0 0 120 165" aria-hidden="true"><g class="bd"><g class="lg1"><rect x="50" y="125" width="8" height="26" rx="4" fill="#d9a066"/><ellipse cx="52" cy="152" rx="8" ry="4" fill="#d9a066"/></g><g class="lg2"><rect x="62" y="125" width="8" height="26" rx="4" fill="#d9a066"/><ellipse cx="68" cy="152" rx="8" ry="4" fill="#d9a066"/></g><path d="M42 100 L78 100 L84 132 L36 132 Z" fill="#fbfaf5" stroke="#d8d2c2" stroke-width="1.2" stroke-linejoin="round"/><path d="M60 101 L58 131 M52 104 L47 130 M68 104 L73 130" stroke="#ddd6c4" stroke-width="1.2"/><rect x="43" y="66" width="34" height="40" rx="12" fill="#f39a3c"/><g class="al"><path d="M47 74 L36 52 L30 32" fill="none" stroke="#d9a066" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="27" r="7" fill="#f1c40f" stroke="#b7860b" stroke-width="1.5"/><circle cx="28" cy="27" r="2" fill="#b7860b"/></g><g class="ar"><path d="M73 74 L84 52 L90 32" fill="none" stroke="#d9a066" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="92" cy="27" r="7" fill="#f1c40f" stroke="#b7860b" stroke-width="1.5"/><circle cx="92" cy="27" r="2" fill="#b7860b"/></g><path d="M48 70 Q60 82 72 70" fill="none" stroke="#f6e7c1" stroke-width="2" stroke-dasharray="1 2.4" stroke-linecap="round"/><g class="hd"><rect x="56" y="56" width="8" height="10" rx="3" fill="#d9a066"/><circle cx="60" cy="44" r="16" fill="#e8b27a"/><path d="M60 28 q4 -6 1 -10" fill="none" stroke="#3b2a1a" stroke-width="2.5" stroke-linecap="round"/><path d="M56 33 Q56 42 60 44 Q64 42 64 33" fill="none" stroke="#fff6d8" stroke-width="2.2"/><path d="M60 44 L60 47" stroke="#fff6d8" stroke-width="1.5"/><path d="M51 45 q3 2.5 6 0" fill="none" stroke="#3b2a1a" stroke-width="1.6" stroke-linecap="round"/><path d="M63 45 q3 2.5 6 0" fill="none" stroke="#3b2a1a" stroke-width="1.6" stroke-linecap="round"/><path d="M54 51 q6 6 12 0" fill="none" stroke="#a0442a" stroke-width="1.8" stroke-linecap="round"/><circle cx="50" cy="50" r="2.2" fill="#f2a07a" opacity=".6"/><circle cx="70" cy="50" r="2.2" fill="#f2a07a" opacity=".6"/></g></g></svg>';
-function dance(on) { document.body.classList.toggle('kirtan-on', !!on); }
+const BHAKTA = '<svg class="b1" viewBox="0 0 120 200" aria-hidden="true"><g class="bd"><path d="M53 150 L51 182" stroke="#d9a066" stroke-width="8" stroke-linecap="round"/><ellipse cx="48" cy="186" rx="8.5" ry="4" fill="#d9a066"/><g class="lf"><path d="M66 150 L71 168 L74 182" fill="none" stroke="#d9a066" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="78" cy="185" rx="8.5" ry="4" fill="#d9a066"/></g><path d="M43 100 L77 100 L83 152 Q71 158 60 153 Q49 158 37 152 Z" fill="#fbfaf5" stroke="#d8d2c2" stroke-width="1.2" stroke-linejoin="round"/><path d="M60 102 L58 152 M52 104 L46 150 M68 104 L73 150" stroke="#ddd6c4" stroke-width="1.2" fill="none"/><g class="al"><path d="M48 70 L38 42 L33 16" fill="none" stroke="#d9a066" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="10" r="7" fill="#f1c40f" stroke="#b7860b" stroke-width="1.5"/><circle cx="32" cy="10" r="2" fill="#b7860b"/></g><g class="ar"><path d="M72 70 L83 42 L88 16" fill="none" stroke="#d9a066" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="89" cy="10" r="7" fill="#f1c40f" stroke="#b7860b" stroke-width="1.5"/><circle cx="89" cy="10" r="2" fill="#b7860b"/></g><rect x="43" y="62" width="34" height="44" rx="12" fill="#f39a3c"/><path d="M48 66 Q60 78 72 66" fill="none" stroke="#f6e7c1" stroke-width="2" stroke-dasharray="1 2.4" stroke-linecap="round"/><g class="gl"><path d="M50 63 Q46 102 60 124 Q74 102 70 63" fill="none" stroke="#fff4e6" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 5.4"/><path d="M50 63 Q46 102 60 124 Q74 102 70 63" fill="none" stroke="#e8507e" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 5.4" stroke-dashoffset="2.7"/><circle cx="60" cy="126" r="3.2" fill="#f4a63a"/></g><g class="hd"><circle cx="60" cy="40" r="21" fill="none" stroke="#ffd966" stroke-width="1.6" opacity=".6"/><rect x="56" y="52" width="8" height="11" rx="3" fill="#d9a066"/><circle cx="60" cy="40" r="16" fill="#e8b27a"/><circle cx="45.5" cy="41" r="3" fill="#d9a066"/><path d="M54 26 q-4 -6 -1 -10" fill="none" stroke="#3b2a1a" stroke-width="2.5" stroke-linecap="round"/><path d="M60 29 Q60 38 64 40 Q68 38 68 29" fill="none" stroke="#fff6d8" stroke-width="2.2"/><path d="M64 40 L64 43" stroke="#fff6d8" stroke-width="1.5"/><path d="M55 41 q3 2.5 6 0" fill="none" stroke="#3b2a1a" stroke-width="1.6" stroke-linecap="round"/><path d="M66.5 41 q2.6 2.3 5 0" fill="none" stroke="#3b2a1a" stroke-width="1.6" stroke-linecap="round"/><path d="M58 47 q5 5.5 10 0" fill="none" stroke="#a0442a" stroke-width="1.8" stroke-linecap="round"/><circle cx="54" cy="46" r="2.2" fill="#f2a07a" opacity=".6"/><circle cx="72.5" cy="46" r="2.2" fill="#f2a07a" opacity=".6"/></g></g></svg>';
+const MRIDANGA = '<svg class="b2" viewBox="0 0 120 200" aria-hidden="true"><g class="mb"><path d="M54 150 L53 182" stroke="#d9a066" stroke-width="8" stroke-linecap="round"/><ellipse cx="50" cy="186" rx="8.5" ry="4" fill="#d9a066"/><g class="mlf"><path d="M66 150 L67 182" stroke="#d9a066" stroke-width="8" stroke-linecap="round"/><ellipse cx="71" cy="186" rx="8.5" ry="4" fill="#d9a066"/></g><path d="M43 100 L77 100 L83 152 Q71 158 60 153 Q49 158 37 152 Z" fill="#fbfaf5" stroke="#d8d2c2" stroke-width="1.2" stroke-linejoin="round"/><path d="M60 112 L58 152 M52 114 L46 150 M68 114 L73 150" stroke="#ddd6c4" stroke-width="1.2" fill="none"/><rect x="43" y="62" width="34" height="44" rx="12" fill="#f39a3c"/><path d="M48 66 Q60 78 72 66" fill="none" stroke="#f6e7c1" stroke-width="2" stroke-dasharray="1 2.4" stroke-linecap="round"/><path d="M47 64 L80 95" stroke="#7a4a22" stroke-width="2.6" stroke-linecap="round"/><g class="mh"><rect x="56" y="52" width="8" height="11" rx="3" fill="#d9a066"/><circle cx="60" cy="40" r="16" fill="#e8b27a"/><circle cx="45.5" cy="41" r="3" fill="#d9a066"/><path d="M54 26 q-4 -6 -1 -10" fill="none" stroke="#3b2a1a" stroke-width="2.5" stroke-linecap="round"/><path d="M60 29 Q60 38 64 40 Q68 38 68 29" fill="none" stroke="#fff6d8" stroke-width="2.2"/><path d="M64 40 L64 43" stroke="#fff6d8" stroke-width="1.5"/><path d="M55 41 q3 2.5 6 0" fill="none" stroke="#3b2a1a" stroke-width="1.6" stroke-linecap="round"/><path d="M66.5 41 q2.6 2.3 5 0" fill="none" stroke="#3b2a1a" stroke-width="1.6" stroke-linecap="round"/><path d="M58 47 q5 5.5 10 0" fill="none" stroke="#a0442a" stroke-width="1.8" stroke-linecap="round"/><circle cx="54" cy="46" r="2.2" fill="#f2a07a" opacity=".6"/><circle cx="72.5" cy="46" r="2.2" fill="#f2a07a" opacity=".6"/></g><path d="M38 92 Q61 84 84 94 L84 106 Q61 114 38 108 Z" fill="#b5542a" stroke="#8a3c1c" stroke-width="1"/><path d="M40 94 L50 104 L61 92 L72 104 L82 96 M40 106 L50 96 L61 109 L72 96 L82 104" fill="none" stroke="#f3d9a4" stroke-width=".9" opacity=".85"/><ellipse cx="38" cy="100" rx="3.6" ry="8.5" fill="#3a2a1e"/><ellipse cx="38" cy="100" rx="2.1" ry="6" fill="#f1e2c4"/><circle cx="38" cy="100" r="1.4" fill="#3a2a1e"/><ellipse cx="84" cy="100" rx="3" ry="6.5" fill="#3a2a1e"/><ellipse cx="84" cy="100" rx="1.7" ry="4.5" fill="#f1e2c4"/><circle cx="84" cy="100" r="1.1" fill="#3a2a1e"/><g class="mal"><path d="M46 68 L38 81 L35 96" fill="none" stroke="#d9a066" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="98" r="4.4" fill="#d9a066"/></g><g class="mar"><path d="M74 68 L83 81 L87 95" fill="none" stroke="#d9a066" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="87" cy="97" r="4.4" fill="#d9a066"/></g></g></svg>';
+let STG = null;
+const STAGES = [['st1', 8000], ['st2', 9000], ['st3', 8000], ['st4', 8000], ['st5', 10000]];   // slow → walk → fast → spin → fastest, then again
+function dance(on) {
+  const b = document.body; b.classList.toggle('kirtan-on', !!on);
+  clearTimeout(STG); STAGES.forEach(s => b.classList.remove(s[0]));
+  if (!on) return;
+  let i = 0;
+  const go = () => { STAGES.forEach(s => b.classList.remove(s[0])); b.classList.add(STAGES[i][0]);
+                     STG = setTimeout(() => { i = (i + 1) % STAGES.length; go(); }, STAGES[i][1]); };
+  go();
+}
 function kirtanLabel(b) {
   const k = document.getElementById('kirtan');
   b = b || document.getElementById('kbtn');
@@ -389,7 +455,7 @@ function render() {
   const kb = el('button', 'kbtn'); kb.id = 'kbtn'; kb.onclick = toggleKirtan;
   kb.innerHTML = KARTAL + '<span class="kb"></span>'; kirtanLabel(kb);
   const right = el('div', 'tright'); right.appendChild(kb); right.appendChild(rf);
-  const bh = el('div', 'bhakta'); bh.innerHTML = BHAKTA;
+  const bh = el('div', 'bhakta'); bh.innerHTML = BHAKTA + MRIDANGA;
   top.appendChild(hi); top.appendChild(bh); top.appendChild(right); a.appendChild(top);
   ({ meals: renderMeals, summary: renderSummary, balance: renderBalance, menu: renderMenu })[TAB](a);
   renderFooter(a);
