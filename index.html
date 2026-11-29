@@ -466,9 +466,14 @@ function logout() {
 /* ---------- data ---------- */
 function load(quiet, announce) {
   if (!quiet && !DATA) { app().innerHTML = ''; hkStart(); }
-  google.script.run.withSuccessHandler(d => { hkStop(); DATA = d; cacheData(); render(); if (announce) toast('Updated ✓'); })
+  google.script.run.withSuccessHandler(d => { hkStop(); DATA = d; LAST_LOAD = Date.now(); cacheData(); render(); if (announce) toast('Updated ✓'); })
     .withFailureHandler(fail).getData(TOKEN);
 }
+// No refresh button: the page updates itself when it is opened again (phone unlocked, tab or app switched back)
+let LAST_LOAD = Date.now();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && TOKEN && DATA && Date.now() - LAST_LOAD > 60000) { LAST_LOAD = Date.now(); load(true); }
+});
 function fail(e) {
   hkStop();
   const m = e && e.message ? e.message : String(e);
@@ -488,10 +493,9 @@ function render() {
   void a.offsetWidth;   // restart the fade animation
   const top = el('div', 'top');
   const hi = el('div', 'hi'); hi.appendChild(document.createTextNode('Hare Krishna, ')); hi.appendChild(el('b', '', DATA.name)); hi.appendChild(document.createTextNode(' 🙏'));
-  const rf = el('button', 'iconbtn', '↻'); rf.title = 'Refresh'; rf.onclick = () => { toast('Updating…'); load(true, true); };
   const kb = el('button', 'kbtn'); kb.id = 'kbtn'; kb.onclick = toggleKirtan;
   kb.innerHTML = KARTAL + '<span class="kb"></span>'; kirtanLabel(kb);
-  const right = el('div', 'tright'); right.appendChild(kb); right.appendChild(rf);
+  const right = el('div', 'tright'); right.appendChild(kb);
   const bh = el('div', 'bhakta'); bh.innerHTML = BHAKTA + MRIDANGA;
   top.appendChild(hi); top.appendChild(bh); top.appendChild(right); a.appendChild(top);
   ({ meals: renderMeals, summary: renderSummary, balance: renderBalance, menu: renderMenu })[TAB](a);
