@@ -211,6 +211,22 @@
   .kitchen div { flex:1; border-radius:16px; padding:14px; text-align:center; font-weight:bold; }
   .kitchen .k1 { background:#fff6ec; color:var(--noonText); } .kitchen .k2 { background:#f5f2fc; color:var(--nightText); }
   .kitchen b { display:block; font-size:34px; }
+  /* 💬 messages */
+  .chatbox { background:#fff; border-radius:16px; padding:12px 14px; box-shadow:0 2px 10px rgba(0,0,0,.07); }
+  .chatbox textarea { width:100%; box-sizing:border-box; border:1.5px solid #ead9b0; border-radius:12px; padding:10px; font:inherit; font-size:15px;
+                      resize:vertical; min-height:62px; margin:8px 0; background:#fffdf8; }
+  .chatrow { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .chatrow .cnt { font-size:12px; color:#9a7a5a; }
+  .chatsend { background:linear-gradient(135deg,#8c1f24,#5a1418); color:#ffd966; border:none; border-radius:12px; padding:9px 24px; font-weight:bold; font-size:15px; cursor:pointer; }
+  .chatlist { margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+  .cmsg { background:#fff; border-radius:14px; padding:9px 12px; box-shadow:0 1px 6px rgba(0,0,0,.06); border-left:4px solid #f0d58a; }
+  .cmsg.me { background:#fff8e6; border-left-color:#8c1f24; }
+  .cmsg .ch { display:flex; justify-content:space-between; gap:8px; font-size:13px; } .cmsg .ch b { color:#7a1a1f; }
+  .cmsg .ch span { color:#9a7a5a; font-size:12px; white-space:nowrap; }
+  .cmsg .ct { font-size:15px; margin-top:3px; overflow-wrap:anywhere; }
+  .contacts .pw { text-align:center; font-size:12.5px; color:#9a7a5a; padding-top:9px; }
+  /* 🌸 petals falling from the pictures while the kirtan plays */
+  .petal { position:absolute; z-index:40; pointer-events:none; border-radius:60% 0 60% 0; box-shadow:0 1px 2px rgba(0,0,0,.18); will-change:transform,opacity; }
   /* footer */
   .contacts { background:#fff; border-radius:16px; padding:12px 16px; box-shadow:0 2px 10px rgba(0,0,0,.07); margin-top:18px; }
   .contacts div { padding:6px 0; font-size:14px; border-bottom:1px dashed #eee; }
@@ -348,8 +364,40 @@ let STG = null;
 const STEP = 20000;   // each step lasts 20 seconds, then the whole cycle loops again
 const STAGES = [['st1', STEP], ['sA', STEP], ['sL', STEP], ['sR', STEP], ['sA', STEP], ['st3', STEP], ['st4', STEP], ['sJ', STEP], ['st5', STEP]];
 // slow starting → walking ahead → walking left → walking right → walking ahead → faster → spin → jumping → fastest
+// 🌸 Flower petals fall from the pictures onto the dancing devotees while the kirtan plays
+let PETAL_T = null;
+const PETAL_COLORS = ['#f7a325', '#ffc93c', '#ef5b8a', '#f48fb1', '#ffffff', '#ff7043', '#ffd54f'];
+function petals(on) {
+  clearInterval(PETAL_T); PETAL_T = null;
+  if (!on) { document.querySelectorAll('.petal').forEach(p => p.remove()); return; }
+  if (document.body.animate) PETAL_T = setInterval(dropPetal, 300);
+}
+function dropPetal() {
+  if (document.hidden) return;
+  const bh = document.querySelector('.bhakta'); if (!bh) return;
+  const B = bh.getBoundingClientRect(); if (B.bottom < 0 || B.top > innerHeight) return;
+  const ph = document.getElementById('photos');
+  const P = ph ? ph.getBoundingClientRect() : { left: B.left - 90, right: B.right + 90, top: B.top - 120, bottom: B.top - 50 };
+  const sx = P.left + Math.random() * (P.right - P.left), sy = P.top + (P.bottom - P.top) * (0.5 + Math.random() * 0.45) + scrollY;
+  const tx = B.left + B.width / 2 + (Math.random() - 0.5) * 80, ty = B.top + B.height * (0.1 + Math.random() * 0.8) + scrollY;
+  const p = document.createElement('div'); p.className = 'petal';
+  const size = 7 + Math.random() * 6;
+  p.style.cssText = 'left:' + sx + 'px;top:' + sy + 'px;width:' + size + 'px;height:' + (size * 0.7) + 'px;background:' +
+                    PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)];
+  document.body.appendChild(p);
+  const dx = tx - sx, dy = ty - sy, sw = (Math.random() - 0.5) * 50, rot = (Math.random() < 0.5 ? -1 : 1) * (220 + Math.random() * 320);
+  const an = p.animate([
+    { transform: 'translate(0,0) rotate(0deg)', opacity: 0 },
+    { transform: 'translate(' + (dx * 0.25 + sw) + 'px,' + (dy * 0.25) + 'px) rotate(' + (rot * 0.25) + 'deg)', opacity: 1, offset: 0.2 },
+    { transform: 'translate(' + (dx * 0.65 - sw) + 'px,' + (dy * 0.65) + 'px) rotate(' + (rot * 0.65) + 'deg)', opacity: 1, offset: 0.62 },
+    { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rot + 'deg)', opacity: 0.9, offset: 0.9 },
+    { transform: 'translate(' + dx + 'px,' + (dy + 6) + 'px) rotate(' + rot + 'deg)', opacity: 0 },
+  ], { duration: 2300 + Math.random() * 1400, easing: 'ease-in' });
+  an.onfinish = () => p.remove();
+}
 function dance(on) {
   const b = document.body; b.classList.toggle('kirtan-on', !!on);
+  petals(on);
   clearTimeout(STG); STAGES.forEach(s => b.classList.remove(s[0]));
   if (!on) return;
   let i = 0;
@@ -510,8 +558,45 @@ function renderFooter(a) {
     if (x.phone) { const l = el('a', '', '📞 ' + x.phone); l.href = 'tel:' + x.phone; d.appendChild(l); }
     c.appendChild(d);
   });
+  c.appendChild(el('div', 'pw', 'Powered by Bhaktikutir Team'));
   a.appendChild(c);
   const out = el('button', 'logout', 'Log out'); out.onclick = logout; a.appendChild(out);
+}
+
+/* ---------- 💬 one message per day ---------- */
+let CHAT_DRAFT = null;
+function renderChat(a) {
+  const C = DATA.chat || { msgs: [], mine: '', max: 200 }, MAX = C.max || 200;
+  a.appendChild(el('h2', '', '💬 Do you wanna say anything?'));
+  const box = el('div', 'chatbox');
+  box.appendChild(el('div', 'sub', C.mine ? 'You sent today\'s message 🙏 You can change it until midnight.'
+                                          : 'One message per day · everyone can see it.'));
+  const ta = el('textarea'); ta.maxLength = MAX; ta.rows = 2; ta.placeholder = 'Write your message…';
+  ta.value = CHAT_DRAFT !== null ? CHAT_DRAFT : (C.mine || '');
+  const row = el('div', 'chatrow'), cnt = el('span', 'cnt'), send = el('button', 'chatsend', C.mine ? 'Update' : 'Send');
+  send.type = 'button';
+  const upd = () => { cnt.textContent = ta.value.length + ' / ' + MAX; };
+  ta.oninput = () => { CHAT_DRAFT = ta.value; upd(); }; upd();
+  send.onclick = () => {
+    const t = ta.value.trim();
+    if (!t && !C.mine) { toast('Write something first'); return; }
+    if (t === (C.mine || '')) { toast('Nothing changed'); return; }
+    send.disabled = true; send.textContent = 'Sending…';
+    google.script.run.withSuccessHandler(c => { DATA.chat = c; CHAT_DRAFT = null; cacheData(); chime(); toast(t ? 'Message sent 🙏' : 'Message removed'); render(); })
+      .withFailureHandler(e => { const m = e.message || String(e); if (m.indexOf('LOGIN') >= 0) return fail(e);
+                                 send.disabled = false; send.textContent = C.mine ? 'Update' : 'Send'; toast('⚠ ' + m); })
+      .sendMessage(TOKEN, t);
+  };
+  row.appendChild(cnt); row.appendChild(send);
+  box.appendChild(ta); box.appendChild(row); a.appendChild(box);
+  const list = el('div', 'chatlist');
+  if (!C.msgs.length) list.appendChild(el('div', 'msg', 'No messages in the last 7 days.'));
+  C.msgs.forEach(m => {
+    const d = el('div', 'cmsg' + (m.me ? ' me' : '')), h = el('div', 'ch');
+    h.appendChild(el('b', '', m.name)); h.appendChild(el('span', '', m.when));
+    d.appendChild(h); d.appendChild(el('div', 'ct', m.text)); list.appendChild(d);
+  });
+  a.appendChild(list);
 }
 
 /* ---------- 🍛 meals ---------- */
@@ -733,8 +818,8 @@ function renderBalance(a) {
     }
   }
   a.appendChild(el('h2', '', '📜 My meal history'));
-  if (!DATA.history || !DATA.history.length) { a.appendChild(el('div', 'msg', 'No locked days yet.')); return; }
-  DATA.history.forEach((m, i) => {
+  if (!DATA.history || !DATA.history.length) a.appendChild(el('div', 'msg', 'No locked days yet.'));
+  (DATA.history || []).forEach((m, i) => {
     const det = el('details'); det.open = i === 0;
     det.appendChild(el('summary', '', m.month + ' - ' + (m.noon + m.night) + ' meals'));
     const t = el('table');
@@ -743,6 +828,7 @@ function renderBalance(a) {
     const tot = el('tr', 'total'); ['Total', String(m.noon), String(m.night)].forEach(x => tot.appendChild(el('td', '', x))); t.appendChild(tot);
     det.appendChild(t); a.appendChild(det);
   });
+  renderChat(a);
 }
 
 /* ---------- 📋 menu + kitchen + Ekadashi ---------- */
