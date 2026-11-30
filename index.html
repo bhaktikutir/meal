@@ -230,6 +230,10 @@
   .cmsg .ch { display:flex; justify-content:space-between; gap:8px; font-size:13px; } .cmsg .ch b { color:#7a1a1f; }
   .cmsg .ch span { color:#9a7a5a; font-size:12px; white-space:nowrap; }
   .cmsg .ct { font-size:15px; margin-top:3px; overflow-wrap:anywhere; }
+  .meal.shut h3 { opacity:.8; }
+  .meal .shutnote { font-size:11.5px; color:#9a7a5a; margin-top:6px; }
+  .meal .shutnote.open { color:#2e7d32; font-weight:bold; }
+  .tag.today { background:#ffd966; color:#7c2604; }
   .absentnote { background:#fff3e0; border:1.5px solid #f0b46a; color:#7c2604; border-radius:14px; padding:10px 14px; margin:4px 0 10px; font-size:14px; }
   .absentnote b { display:block; font-size:15px; margin-bottom:2px; }
   .abshead { margin:22px 0 4px; color:#7a5a3a; font-size:17px; }
@@ -903,7 +907,7 @@ function renderMeals(a) {
     box.appendChild(t); a.appendChild(box);
   }
   a.appendChild(el('h2', '', '🍛 My meals'));
-  a.appendChild(el('div', 'sub', 'Changes close at ' + DATA.deadline + ' the night before. Each tap is saved.'));
+  a.appendChild(el('div', 'sub', 'Noon closes at ' + DATA.deadline + ' the night before · Night closes at ' + (DATA.nightDeadline || '2:00 PM') + ' the same day. Each tap is saved.'));
   if (DATA.absent) {
     const n = el('div', 'absentnote');
     n.appendChild(el('b', '', 'You are marked absent'));
@@ -930,7 +934,7 @@ function card(day, upcoming) {
   c.id = 'c-' + day.k;
   const h = el('div', 'head');
   h.appendChild(el('b', '', day.label));
-  h.appendChild(el('span', 'tag' + (day.locked ? ' lock' : ''), day.locked ? '🔒 Locked' : (upcoming ? 'Open' : 'Tomorrow')));
+  h.appendChild(el('span', 'tag' + (day.locked ? ' lock' : day.isToday ? ' today' : ''), day.locked ? '🔒 Locked' : day.isToday ? 'Today' : (upcoming ? 'Open' : 'Tomorrow')));
   c.appendChild(h);
   if (day.ekadashi) c.appendChild(el('div', 'eka', '🌙 ' + day.ekadashi + (day.parana ? ' · পারণ পরদিন ' + day.parana : '')));
   const m = [];
@@ -946,17 +950,20 @@ function card(day, upcoming) {
 }
 function mealBox(day, which, title) {
   const v = day[which];
-  const box = el('div', 'meal ' + which);
-  box.appendChild(el('h3', '', title));
+  const shut = day.locked || (which === 'noon' ? !!day.noonLocked : !!day.nightLocked);   // noon closes 11:59 PM before, night at 2 PM
+  const box = el('div', 'meal ' + which + (shut ? ' shut' : ''));
+  box.appendChild(el('h3', '', title + (shut ? ' 🔒' : '')));
   const t = el('button', 'toggle ' + (v[0] ? 'on' : 'off'), v[0] ? '✔ ON' : '✖ OFF');
-  t.disabled = day.locked;
+  t.disabled = shut;
   t.onclick = () => { v[0] = !v[0]; if (!v[0]) v[1] = 0; save(day); };
   box.appendChild(t);
   box.appendChild(el('div', 'glabel', 'Guests'));
   const g = el('div', 'step');
   const minus = el('button', '', '−'), plus = el('button', '', '+');
-  minus.disabled = day.locked || !v[0] || v[1] <= 0;
-  plus.disabled = day.locked || !v[0] || v[1] >= 9;
+  minus.disabled = shut || !v[0] || v[1] <= 0;
+  plus.disabled = shut || !v[0] || v[1] >= 9;
+  if (shut) box.appendChild(el('div', 'shutnote', 'Locked'));
+  else if (which === 'night' && day.isToday) box.appendChild(el('div', 'shutnote open', 'Open until ' + (DATA.nightDeadline || '2:00 PM')));
   minus.onclick = () => { v[1]--; save(day); };
   plus.onclick = () => { v[1]++; save(day); };
   g.appendChild(minus); g.appendChild(el('span', 'n', String(v[1]))); g.appendChild(plus);
@@ -1127,16 +1134,16 @@ function renderMenu(a) {
     const mm = [];
     if (td.menu && td.menu[0]) mm.push('☀ ' + td.menu[0]);
     if (td.menu && td.menu[1]) mm.push('🌙 ' + td.menu[1]);
-    a.appendChild(el('div', 'sub', '🔒 Final (locked last night)' + (mm.length ? ' · ' + mm.join(' · ') : '')));
+    a.appendChild(el('div', 'sub', (td.nightOpen ? '🔒 Noon final · Night live until ' + (DATA.nightDeadline || '2:00 PM') : '🔒 Final (locked)') + (mm.length ? ' · ' + mm.join(' · ') : '')));
   }
-  const tmr = DATA.days.find(x => x.tomorrow);
+  const tmr = DATA.days.find(x => x.isTomorrow);
   if (tmr) {
     a.appendChild(el('h2', '', '🍳 Tomorrow\'s count - ' + tmr.label));
     const k = el('div', 'kitchen');
     const k1 = el('div', 'k1', '☀ Noon'); k1.appendChild(el('b', '', String(tmr.totals[0])));
     const k2 = el('div', 'k2', '🌙 Night'); k2.appendChild(el('b', '', String(tmr.totals[1])));
     k.appendChild(k1); k.appendChild(k2); a.appendChild(k);
-    a.appendChild(el('div', 'sub', tmr.locked ? 'Final count (locked).' : 'Live - can still change until ' + DATA.deadline + ' tonight.'));
+    a.appendChild(el('div', 'sub', 'Live - noon can change until ' + DATA.deadline + ' tonight, night until ' + (DATA.nightDeadline || '2:00 PM') + ' tomorrow.'));
   }
   a.appendChild(el('h2', '', '📋 Weekly menu'));
   const t = el('table');
