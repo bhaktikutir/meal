@@ -20,8 +20,10 @@
   .photos { display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:520px; margin:12px auto 0; padding:0 14px; }
   .photos img { width:100%; height:128px; object-fit:cover; border-radius:14px; border:3px solid var(--gold); box-shadow:0 3px 10px rgba(0,0,0,.18); background:#eee; }
   .photos img:only-of-type { grid-column:1 / -1; height:170px; }   /* one picture → full width */
-  .top { min-height:84px; }
-  .bhakta { flex:1; position:relative; align-self:stretch; min-width:110px; min-height:84px; pointer-events:none; }
+  .top { min-height:64px; }
+  .tmid { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; }
+  .bhakta { position:relative; width:150px; height:0; pointer-events:none; transition:height .45s ease; }
+  body.kirtan-on .bhakta { height:92px; }
   .bhakta svg { position:absolute; left:50%; bottom:2px; margin-left:-24px; }
   .bhakta svg { width:48px; height:80px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));
                 transform:translateY(24px) scale(.3); opacity:0; transition:transform .5s cubic-bezier(.34,1.56,.64,1), opacity .3s; }
@@ -110,9 +112,13 @@
   main { max-width:520px; margin:0 auto; padding:12px 14px; }
   .fade { animation:fade .35s ease; }
   @keyframes fade { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
-  .top { display:flex; justify-content:space-between; align-items:center; margin:2px 0 10px; }
-  .top .hi { font-size:15px; }
-  .tright { display:flex; gap:8px; align-items:center; }
+  .top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin:6px 0 12px; }
+  .top .hi { font-size:16px; line-height:1.35; text-align:center; padding-top:6px; }
+  .top .hi .hl { display:block; }
+  .top .hi .nm { display:block; white-space:nowrap; }
+  .tright { flex:none; }
+  .kbtn.on .md { animation:mdBeat .38s ease-in-out infinite alternate; transform-origin:20px 20px; }
+  @keyframes mdBeat { from { transform:rotate(-6deg) scale(.96); } to { transform:rotate(5deg) scale(1.05); } }
   .kbtn { position:relative; border:none; border-radius:50%; width:44px; height:44px; padding:5px; cursor:pointer;
           background:linear-gradient(135deg,#5a0d0d,#b30000); box-shadow:0 2px 6px rgba(0,0,0,.3); }
   .kbtn svg { width:34px; height:34px; display:block; overflow:visible; }
@@ -265,6 +271,10 @@
   body.noscroll { overflow:hidden; }
   .contacts .pw { text-align:center; font-size:12.5px; color:#9a7a5a; padding-top:9px; }
   /* 🌸 petals falling from the pictures while the kirtan plays */
+  .bhakta .glw, .bhakta .gl2 { opacity:0; transition:opacity .35s; }
+  .bhakta svg.garl .glw, .bhakta svg.garl .gl2 { opacity:1; }
+  .flymala { position:absolute; z-index:4; pointer-events:none; width:30px; height:40px; margin:-4px 0 0 -15px; filter:drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+  .flymala svg { width:100%; height:100%; display:block; overflow:visible; }
   .petal { position:absolute; z-index:4; pointer-events:none; will-change:transform,opacity; filter:drop-shadow(0 1px 1.5px rgba(120,20,60,.3)); }
   .petal svg { display:block; width:100%; height:100%; }
   /* footer */
@@ -335,6 +345,7 @@
     <div class="hk-sub">loading your meals…</div>
   </div>
 </div>
+<audio id="song1" src="radha.mp3" preload="none"></audio>
 <audio id="kirtan" src="kirtan.mp3" preload="none"></audio>
 <audio id="chime" src="hare_krishna.mp3" preload="auto"></audio>
 
@@ -382,6 +393,7 @@ function daysUntil(k) { return Math.round((Date.parse(k) - Date.parse(todayKey()
 function cacheData() { try { ls('bk_cache', JSON.stringify(DATA)); } catch (e) {} }
 
 /* ---------- sounds ---------- */
+const MRIDANGA_ICON = '<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mgd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b46a"/><stop offset=".5" stop-color="#c4642a"/><stop offset="1" stop-color="#7a3414"/></linearGradient></defs><g class="md"><path d="M6 13.5 Q20 7.5 34.5 14.5 L34.5 25.5 Q20 32.5 6 26.5 Z" fill="url(#mgd)" stroke="#5a2a10" stroke-width=".8"/><path d="M8 15 L13 24 L18.5 13.5 L24 25 L29.5 14.5 L33 23 M8 25 L13 16 L18.5 26.5 L24 15.5 L29.5 25.5 L33 17" fill="none" stroke="#fbe3b5" stroke-width=".9" opacity=".9"/><ellipse cx="6" cy="20" rx="3.4" ry="7" fill="#3a2a1e"/><ellipse cx="6" cy="20" rx="2.1" ry="5" fill="#f1e2c4"/><circle cx="6" cy="20" r="1.3" fill="#3a2a1e"/><ellipse cx="34.5" cy="20" rx="2.7" ry="5.6" fill="#3a2a1e"/><ellipse cx="34.5" cy="20" rx="1.6" ry="3.9" fill="#f1e2c4"/><circle cx="34.5" cy="20" r="1" fill="#3a2a1e"/></g></svg>';
 const KARTAL = '<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="kg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#f2c14e"/><stop offset="1" stop-color="#a86f12"/></linearGradient><linearGradient id="kg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d27a"/><stop offset="1" stop-color="#8c5a0c"/></linearGradient></defs><g class="c2"><ellipse cx="25.5" cy="22.5" rx="8.5" ry="11.5" transform="rotate(-25 25.5 22.5)" fill="url(#kg2)"/><ellipse cx="26.5" cy="23.5" rx="2.6" ry="3.4" transform="rotate(-25 26.5 23.5)" fill="#c98f22"/><circle cx="26.8" cy="23.8" r="1.1" fill="#2b1a0a"/><path d="M33 28c2.5 1 2.8 3.4.8 3.6" fill="none" stroke="#c8663a" stroke-width="1.4" stroke-linecap="round"/></g><g class="c1"><ellipse cx="16" cy="18" rx="10" ry="13" transform="rotate(-25 16 18)" fill="url(#kg)"/><ellipse cx="14.6" cy="16.6" rx="3.2" ry="4.2" transform="rotate(-25 14.6 16.6)" fill="#f7d77e" stroke="#c4901f" stroke-width=".6"/><circle cx="14.4" cy="16.3" r="1.3" fill="#2b1a0a"/><path d="M13.8 15.6c-3.2-2.6-6.6-2.8-7-.6-.4 2 2.8 3 5.8 2" fill="none" stroke="#c8663a" stroke-width="1.6" stroke-linecap="round"/></g></svg>';
 let lastChime = 0;
 function chime() {   // "Hare Krishna" once after a save (not more than every 3 seconds)
@@ -398,8 +410,8 @@ function unlockChime() {   // silent play/pause during the login tap, so the chi
         if (p) p.then(done, () => { c.muted = false; }); else done(); } catch (e) { c.muted = false; }
 }
 // The little bhakta dances (next to the play button) while the kirtan plays
-const BHAKTA = '<svg class="b1" viewBox="0 0 120 200" aria-hidden="true"><g class="bd"><path d="M53 150 L51 182" stroke="#d9a066" stroke-width="8" stroke-linecap="round"/><ellipse cx="48" cy="186" rx="8.5" ry="4" fill="#d9a066"/><g class="lf"><path d="M66 150 L71 168 L74 182" fill="none" stroke="#d9a066" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="78" cy="185" rx="8.5" ry="4" fill="#d9a066"/></g><path d="M43 100 L77 100 L83 152 Q71 158 60 153 Q49 158 37 152 Z" fill="#fbfaf5" stroke="#d8d2c2" stroke-width="1.2" stroke-linejoin="round"/><path d="M60 102 L58 152 M52 104 L46 150 M68 104 L73 150" stroke="#ddd6c4" stroke-width="1.2" fill="none"/><g class="al"><path d="M48 70 L38 42 L33 16" fill="none" stroke="#d9a066" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="10" r="7" fill="#f1c40f" stroke="#b7860b" stroke-width="1.5"/><circle cx="32" cy="10" r="2" fill="#b7860b"/></g><g class="ar"><path d="M72 70 L83 42 L88 16" fill="none" stroke="#d9a066" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="89" cy="10" r="7" fill="#f1c40f" stroke="#b7860b" stroke-width="1.5"/><circle cx="89" cy="10" r="2" fill="#b7860b"/></g><rect x="43" y="62" width="34" height="44" rx="12" fill="#f39a3c"/><path d="M48 66 Q60 78 72 66" fill="none" stroke="#f6e7c1" stroke-width="2" stroke-dasharray="1 2.4" stroke-linecap="round"/><g class="gl"><path d="M50 63 Q46 102 60 124 Q74 102 70 63" fill="none" stroke="#fff4e6" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 5.4"/><path d="M50 63 Q46 102 60 124 Q74 102 70 63" fill="none" stroke="#e8507e" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 5.4" stroke-dashoffset="2.7"/><circle cx="60" cy="126" r="3.2" fill="#f4a63a"/></g><g class="hd"><circle cx="60" cy="40" r="21" fill="none" stroke="#ffd966" stroke-width="1.6" opacity=".6"/><rect x="56" y="52" width="8" height="11" rx="3" fill="#d9a066"/><circle cx="60" cy="40" r="16" fill="#e8b27a"/><circle cx="45.5" cy="41" r="3" fill="#d9a066"/><path d="M54 26 q-4 -6 -1 -10" fill="none" stroke="#3b2a1a" stroke-width="2.5" stroke-linecap="round"/><path d="M60 29 Q60 38 64 40 Q68 38 68 29" fill="none" stroke="#fff6d8" stroke-width="2.2"/><path d="M64 40 L64 43" stroke="#fff6d8" stroke-width="1.5"/><path d="M55 41 q3 2.5 6 0" fill="none" stroke="#3b2a1a" stroke-width="1.6" stroke-linecap="round"/><path d="M66.5 41 q2.6 2.3 5 0" fill="none" stroke="#3b2a1a" stroke-width="1.6" stroke-linecap="round"/><path d="M58 47 q5 5.5 10 0" fill="none" stroke="#a0442a" stroke-width="1.8" stroke-linecap="round"/><circle cx="54" cy="46" r="2.2" fill="#f2a07a" opacity=".6"/><circle cx="72.5" cy="46" r="2.2" fill="#f2a07a" opacity=".6"/></g></g></svg>';
-const MRIDANGA = '<svg class="b2" viewBox="0 0 120 200" aria-hidden="true"><g class="mb"><path d="M54 150 L53 182" stroke="#d9a066" stroke-width="8" stroke-linecap="round"/><ellipse cx="50" cy="186" rx="8.5" ry="4" fill="#d9a066"/><g class="mlf"><path d="M66 150 L67 182" stroke="#d9a066" stroke-width="8" stroke-linecap="round"/><ellipse cx="71" cy="186" rx="8.5" ry="4" fill="#d9a066"/></g><path d="M43 100 L77 100 L83 152 Q71 158 60 153 Q49 158 37 152 Z" fill="#fbfaf5" stroke="#d8d2c2" stroke-width="1.2" stroke-linejoin="round"/><path d="M60 112 L58 152 M52 114 L46 150 M68 114 L73 150" stroke="#ddd6c4" stroke-width="1.2" fill="none"/><rect x="43" y="62" width="34" height="44" rx="12" fill="#f39a3c"/><path d="M48 66 Q60 78 72 66" fill="none" stroke="#f6e7c1" stroke-width="2" stroke-dasharray="1 2.4" stroke-linecap="round"/><path d="M47 64 L80 95" stroke="#7a4a22" stroke-width="2.6" stroke-linecap="round"/><g class="mh"><rect x="56" y="52" width="8" height="11" rx="3" fill="#d9a066"/><circle cx="60" cy="40" r="16" fill="#e8b27a"/><circle cx="45.5" cy="41" r="3" fill="#d9a066"/><path d="M54 26 q-4 -6 -1 -10" fill="none" stroke="#3b2a1a" stroke-width="2.5" stroke-linecap="round"/><path d="M60 29 Q60 38 64 40 Q68 38 68 29" fill="none" stroke="#fff6d8" stroke-width="2.2"/><path d="M64 40 L64 43" stroke="#fff6d8" stroke-width="1.5"/><path d="M55 41 q3 2.5 6 0" fill="none" stroke="#3b2a1a" stroke-width="1.6" stroke-linecap="round"/><path d="M66.5 41 q2.6 2.3 5 0" fill="none" stroke="#3b2a1a" stroke-width="1.6" stroke-linecap="round"/><path d="M58 47 q5 5.5 10 0" fill="none" stroke="#a0442a" stroke-width="1.8" stroke-linecap="round"/><circle cx="54" cy="46" r="2.2" fill="#f2a07a" opacity=".6"/><circle cx="72.5" cy="46" r="2.2" fill="#f2a07a" opacity=".6"/></g><path d="M38 92 Q61 84 84 94 L84 106 Q61 114 38 108 Z" fill="#b5542a" stroke="#8a3c1c" stroke-width="1"/><path d="M40 94 L50 104 L61 92 L72 104 L82 96 M40 106 L50 96 L61 109 L72 96 L82 104" fill="none" stroke="#f3d9a4" stroke-width=".9" opacity=".85"/><ellipse cx="38" cy="100" rx="3.6" ry="8.5" fill="#3a2a1e"/><ellipse cx="38" cy="100" rx="2.1" ry="6" fill="#f1e2c4"/><circle cx="38" cy="100" r="1.4" fill="#3a2a1e"/><ellipse cx="84" cy="100" rx="3" ry="6.5" fill="#3a2a1e"/><ellipse cx="84" cy="100" rx="1.7" ry="4.5" fill="#f1e2c4"/><circle cx="84" cy="100" r="1.1" fill="#3a2a1e"/><g class="mal"><path d="M46 68 L38 81 L35 96" fill="none" stroke="#d9a066" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="98" r="4.4" fill="#d9a066"/></g><g class="mar"><path d="M74 68 L83 81 L87 95" fill="none" stroke="#d9a066" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="87" cy="97" r="4.4" fill="#d9a066"/></g></g></svg>';
+const BHAKTA = '<svg class="b1" viewBox="0 0 120 200" aria-hidden="true"><g class="bd"><path d="M53 150 L51 182" stroke="#d9a066" stroke-width="8" stroke-linecap="round"/><ellipse cx="48" cy="186" rx="8.5" ry="4" fill="#d9a066"/><g class="lf"><path d="M66 150 L71 168 L74 182" fill="none" stroke="#d9a066" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="78" cy="185" rx="8.5" ry="4" fill="#d9a066"/></g><path d="M43 100 L77 100 L83 152 Q71 158 60 153 Q49 158 37 152 Z" fill="#fbfaf5" stroke="#d8d2c2" stroke-width="1.2" stroke-linejoin="round"/><path d="M60 102 L58 152 M52 104 L46 150 M68 104 L73 150" stroke="#ddd6c4" stroke-width="1.2" fill="none"/><g class="al"><path d="M48 70 L38 42 L33 16" fill="none" stroke="#d9a066" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="10" r="7" fill="#f1c40f" stroke="#b7860b" stroke-width="1.5"/><circle cx="32" cy="10" r="2" fill="#b7860b"/></g><g class="ar"><path d="M72 70 L83 42 L88 16" fill="none" stroke="#d9a066" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="89" cy="10" r="7" fill="#f1c40f" stroke="#b7860b" stroke-width="1.5"/><circle cx="89" cy="10" r="2" fill="#b7860b"/></g><rect x="43" y="62" width="34" height="44" rx="12" fill="#f39a3c"/><path d="M48 66 Q60 78 72 66" fill="none" stroke="#f6e7c1" stroke-width="2" stroke-dasharray="1 2.4" stroke-linecap="round"/><g class="gl"><g class="glw"><path d="M50 63 Q46 102 60 124 Q74 102 70 63" fill="none" stroke="#fff4e6" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 5.4"/><path d="M50 63 Q46 102 60 124 Q74 102 70 63" fill="none" stroke="#f57c00" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 5.4" stroke-dashoffset="2.7"/><circle cx="60" cy="126" r="3.2" fill="#e53935"/></g></g><g class="hd"><circle cx="60" cy="40" r="21" fill="none" stroke="#ffd966" stroke-width="1.6" opacity=".6"/><rect x="56" y="52" width="8" height="11" rx="3" fill="#d9a066"/><circle cx="60" cy="40" r="16" fill="#e8b27a"/><circle cx="45.5" cy="41" r="3" fill="#d9a066"/><path d="M54 26 q-4 -6 -1 -10" fill="none" stroke="#3b2a1a" stroke-width="2.5" stroke-linecap="round"/><path d="M60 29 Q60 38 64 40 Q68 38 68 29" fill="none" stroke="#fff6d8" stroke-width="2.2"/><path d="M64 40 L64 43" stroke="#fff6d8" stroke-width="1.5"/><path d="M55 41 q3 2.5 6 0" fill="none" stroke="#3b2a1a" stroke-width="1.6" stroke-linecap="round"/><path d="M66.5 41 q2.6 2.3 5 0" fill="none" stroke="#3b2a1a" stroke-width="1.6" stroke-linecap="round"/><path d="M58 47 q5 5.5 10 0" fill="none" stroke="#a0442a" stroke-width="1.8" stroke-linecap="round"/><circle cx="54" cy="46" r="2.2" fill="#f2a07a" opacity=".6"/><circle cx="72.5" cy="46" r="2.2" fill="#f2a07a" opacity=".6"/></g></g></svg>';
+const MRIDANGA = '<svg class="b2" viewBox="0 0 120 200" aria-hidden="true"><g class="mb"><path d="M54 150 L53 182" stroke="#d9a066" stroke-width="8" stroke-linecap="round"/><ellipse cx="50" cy="186" rx="8.5" ry="4" fill="#d9a066"/><g class="mlf"><path d="M66 150 L67 182" stroke="#d9a066" stroke-width="8" stroke-linecap="round"/><ellipse cx="71" cy="186" rx="8.5" ry="4" fill="#d9a066"/></g><path d="M43 100 L77 100 L83 152 Q71 158 60 153 Q49 158 37 152 Z" fill="#fbfaf5" stroke="#d8d2c2" stroke-width="1.2" stroke-linejoin="round"/><path d="M60 112 L58 152 M52 114 L46 150 M68 114 L73 150" stroke="#ddd6c4" stroke-width="1.2" fill="none"/><rect x="43" y="62" width="34" height="44" rx="12" fill="#f39a3c"/><path d="M48 66 Q60 78 72 66" fill="none" stroke="#f6e7c1" stroke-width="2" stroke-dasharray="1 2.4" stroke-linecap="round"/><path d="M47 64 L80 95" stroke="#7a4a22" stroke-width="2.6" stroke-linecap="round"/><g class="gl2"><path d="M50 63 Q47 96 60 114 Q73 96 70 63" fill="none" stroke="#fff4e6" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 5.4"/><path d="M50 63 Q47 96 60 114 Q73 96 70 63" fill="none" stroke="#f57c00" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 5.4" stroke-dashoffset="2.7"/><circle cx="60" cy="116" r="3.2" fill="#e53935"/></g><g class="mh"><rect x="56" y="52" width="8" height="11" rx="3" fill="#d9a066"/><circle cx="60" cy="40" r="16" fill="#e8b27a"/><circle cx="45.5" cy="41" r="3" fill="#d9a066"/><path d="M54 26 q-4 -6 -1 -10" fill="none" stroke="#3b2a1a" stroke-width="2.5" stroke-linecap="round"/><path d="M60 29 Q60 38 64 40 Q68 38 68 29" fill="none" stroke="#fff6d8" stroke-width="2.2"/><path d="M64 40 L64 43" stroke="#fff6d8" stroke-width="1.5"/><path d="M55 41 q3 2.5 6 0" fill="none" stroke="#3b2a1a" stroke-width="1.6" stroke-linecap="round"/><path d="M66.5 41 q2.6 2.3 5 0" fill="none" stroke="#3b2a1a" stroke-width="1.6" stroke-linecap="round"/><path d="M58 47 q5 5.5 10 0" fill="none" stroke="#a0442a" stroke-width="1.8" stroke-linecap="round"/><circle cx="54" cy="46" r="2.2" fill="#f2a07a" opacity=".6"/><circle cx="72.5" cy="46" r="2.2" fill="#f2a07a" opacity=".6"/></g><path d="M38 92 Q61 84 84 94 L84 106 Q61 114 38 108 Z" fill="#b5542a" stroke="#8a3c1c" stroke-width="1"/><path d="M40 94 L50 104 L61 92 L72 104 L82 96 M40 106 L50 96 L61 109 L72 96 L82 104" fill="none" stroke="#f3d9a4" stroke-width=".9" opacity=".85"/><ellipse cx="38" cy="100" rx="3.6" ry="8.5" fill="#3a2a1e"/><ellipse cx="38" cy="100" rx="2.1" ry="6" fill="#f1e2c4"/><circle cx="38" cy="100" r="1.4" fill="#3a2a1e"/><ellipse cx="84" cy="100" rx="3" ry="6.5" fill="#3a2a1e"/><ellipse cx="84" cy="100" rx="1.7" ry="4.5" fill="#f1e2c4"/><circle cx="84" cy="100" r="1.1" fill="#3a2a1e"/><g class="mal"><path d="M46 68 L38 81 L35 96" fill="none" stroke="#d9a066" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="98" r="4.4" fill="#d9a066"/></g><g class="mar"><path d="M74 68 L83 81 L87 95" fill="none" stroke="#d9a066" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="87" cy="97" r="4.4" fill="#d9a066"/></g></g></svg>';
 let STG = null;
 const STEP = 20000;   // each step lasts 20 seconds, then the whole cycle loops again
 const STAGES = [['st1', STEP], ['sA', STEP], ['sL', STEP], ['sR', STEP], ['sA', STEP], ['st3', STEP], ['st4', STEP], ['sJ', STEP], ['st5', STEP]];
@@ -415,9 +427,10 @@ function flowerSvg(c) {
   return s + '<circle r="2.4" fill="' + c[2] + '"/></svg>';
 }
 function petals(on) {
+  garlands(on);
   clearInterval(PETAL_T); PETAL_T = null;
   if (!on) { document.querySelectorAll('.petal').forEach(p => p.remove()); return; }
-  if (document.body.animate) PETAL_T = setInterval(dropPetal, 900);
+  if (document.body.animate) PETAL_T = setInterval(dropPetal, 750);
 }
 // Where the blossoms are in the picture: found from its pink pixels (top part = the branches); a fixed list if that fails
 let BLOOMS = null, RECENT = [];
@@ -462,19 +475,84 @@ function branchSpot(img) {   // a random blossom of the picture, in screen posit
   RECENT.push(pick.i); if (RECENT.length > Math.min(4, vis.length - 1)) RECENT.shift();
   return { x: pick.x + (Math.random() - 0.5) * 6, y: pick.y + (Math.random() - 0.5) * 6 };
 }
+// Flowers in the LEFT picture (Krishna's garland and crown), positions in left.jpg; jasmine, rose and marigold colours
+const LEFT_SPOTS = [[0.45, 0.12], [0.5, 0.1], [0.44, 0.25], [0.45, 0.35], [0.47, 0.45], [0.5, 0.55], [0.52, 0.42], [0.53, 0.29], [0.49, 0.6]];
+const LEFT_FLOWERS = [['#fffaf0', '#e0cfa0', '#f4c430'], ['#ffb300', '#e65100', '#bf360c'], ['#e53935', '#b71c1c', '#ffd54f'], ['#ffd54f', '#f9a825', '#e65100']];
+let RECENT_L = [];
+function spotOn(img, pts, recent) {   // a random one of pts (fractions of the picture), on screen, not one of the last few
+  if (!img || !img.complete || !img.naturalWidth) return null;
+  const R = img.getBoundingClientRect(), nw = img.naturalWidth, nh = img.naturalHeight;
+  const sc = Math.max(R.width / nw, R.height / nh), ox = (R.width - nw * sc) / 2, oy = (R.height - nh * sc) / 2;
+  const vis = [];
+  pts.forEach((q, i) => {
+    const x = R.left + ox + q[0] * nw * sc, y = R.top + oy + q[1] * nh * sc;
+    if (x > R.left + 4 && x < R.right - 4 && y > R.top + 4 && y < R.bottom - 4) vis.push({ x: x, y: y, i: i });
+  });
+  if (!vis.length) return null;
+  const fresh = vis.filter(v => recent.indexOf(v.i) < 0), pool = fresh.length ? fresh : vis;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  recent.push(pick.i); if (recent.length > Math.min(4, vis.length - 1)) recent.shift();
+  return { x: pick.x + (Math.random() - 0.5) * 5, y: pick.y + (Math.random() - 0.5) * 5 };
+}
+
+/* 🌼 Krishna's garland from the left picture floats down onto each devotee's neck */
+const MALA = (function () {
+  let s = '<svg viewBox="0 0 30 40">', cols = ['#fffaf0', '#e53935', '#ffb300', '#fffaf0', '#f57c00'];
+  for (let i = 0; i <= 16; i++) {
+    const t = i / 16, a = Math.PI * t;
+    const x = 15 - 11 * Math.cos(a), y = 3 + 33 * Math.sin(a) * 0.9 + (1 - Math.sin(a)) * 0;
+    s += '<circle cx="' + x.toFixed(1) + '" cy="' + (3 + 32 * Math.sin(a)).toFixed(1) + '" r="2.6" fill="' + cols[i % 5] + '" stroke="rgba(0,0,0,.18)" stroke-width=".4"/>';
+  }
+  return s + '<circle cx="15" cy="37.5" r="2.8" fill="#e53935"/></svg>';
+})();
+let MALA_T = [];
+function garlands(on) {
+  MALA_T.forEach(clearTimeout); MALA_T = [];
+  document.querySelectorAll('.flymala').forEach(m => m.remove());
+  document.querySelectorAll('.bhakta svg').forEach(v => v.classList.remove('garl'));
+  if (!on) return;
+  MALA_T.push(setTimeout(() => flyMala('.b1'), 2200), setTimeout(() => flyMala('.b2'), 5200));
+}
+function flyMala(sel) {
+  const img = document.querySelector('#photos img'), target = document.querySelector('.bhakta ' + sel);
+  if (!img || !target || !document.body.classList.contains('kirtan-on')) return;
+  const st = spotOn(img, [[0.48, 0.22]], []);                         // Krishna's neck in left.jpg
+  if (!st) { target.classList.add('garl'); return; }
+  const m = document.createElement('div'); m.className = 'flymala'; m.innerHTML = MALA;
+  document.body.appendChild(m);
+  const sx = st.x + scrollX, sy = st.y + scrollY, t0 = performance.now(), D = 3200;
+  const step = now => {
+    if (!m.isConnected) return;
+    const T = Math.min(1, (now - t0) / D), e = T < 0.5 ? 2 * T * T : 1 - Math.pow(-2 * T + 2, 2) / 2;
+    const r = target.getBoundingClientRect();                         // follow the dancing devotee
+    const tx = r.left + r.width * 0.5 + scrollX, ty = r.top + r.height * 0.31 + scrollY;
+    const lift = Math.sin(Math.PI * T) * -30;                         // floats up a little, then down
+    const x = sx + (tx - sx) * e + Math.sin(T * Math.PI * 3) * 10 * (1 - T), y = sy + (ty - sy) * e + lift;
+    const sc = 1.15 - 0.6 * e;                                         // shrinks to the devotee's size
+    m.style.left = x + 'px'; m.style.top = y + 'px';
+    m.style.transform = 'scale(' + sc + ') rotate(' + (Math.sin(T * Math.PI * 4) * 12 * (1 - T)) + 'deg)';
+    m.style.opacity = T < 0.08 ? T / 0.08 : T > 0.92 ? (1 - T) / 0.08 : 1;
+    if (T < 1) requestAnimationFrame(step);
+    else { m.remove(); target.classList.add('garl'); }
+  };
+  requestAnimationFrame(step);
+}
+
 function dropPetal() {
   if (document.hidden || document.getElementById('cmodal')) return;
   const bh = document.querySelector('.bhakta'), imgs = document.querySelectorAll('#photos img');
-  const src = imgs.length ? imgs[imgs.length - 1] : null;           // only the right-hand picture
-  if (!bh || !src) return;
-  const st = branchSpot(src); if (!st) return;                       // only when a flower of the picture is on screen
+  if (!bh || !imgs.length) return;
+  const fromLeft = imgs.length > 1 && Math.random() < 0.45;         // flowers come from both pictures
+  const st = fromLeft ? spotOn(imgs[0], LEFT_SPOTS, RECENT_L) : branchSpot(imgs[imgs.length - 1]);
+  if (!st) return;                                                    // only when a flower of the picture is on screen
   const B = bh.getBoundingClientRect();
   const feet = B.bottom - 4;                                         // they fall down to the devotees' feet
   if (feet <= st.y + 20) return;
   const p = document.createElement('div'); p.className = 'petal';
   const size = 10 + Math.random() * 6;
   p.style.cssText = 'left:' + (st.x - size / 2 + scrollX) + 'px;top:' + (st.y - size / 2 + scrollY) + 'px;width:' + size + 'px;height:' + size + 'px;';
-  p.innerHTML = flowerSvg(FLOWERS[Math.floor(Math.random() * FLOWERS.length)]);
+  const pal = fromLeft ? LEFT_FLOWERS : FLOWERS;
+  p.innerHTML = flowerSvg(pal[Math.floor(Math.random() * pal.length)]);
   document.body.appendChild(p);
   const fall = feet - st.y, budMs = 1600;
   const dur = budMs + 4200 + Math.random() * 2200;                  // slow: ≈ 6-8 s from the branch to the feet
@@ -509,32 +587,38 @@ function dance(on) {
                      STG = setTimeout(() => { i = (i + 1) % STAGES.length; go(); }, STAGES[i][1]); };
   go();
 }
-function kirtanLabel(b) {
-  const k = document.getElementById('kirtan');
-  b = b || document.getElementById('kbtn');
-  if (!b || !k) return;
-  const on = !k.paused;
-  dance(on);
-  const badge = b.querySelector('.kb');
-  if (badge) badge.textContent = on ? '❚❚' : '▶';
-  b.title = on ? 'Pause kirtan' : 'Play kirtan';
-  b.classList.toggle('on', on);
+// Two songs: kartal button (left) = radha.mp3, mridanga button (right) = kirtan.mp3. Only one plays at a time.
+const SONGS = [{ audio: 'song1', btn: 'kbtn', name: 'song' }, { audio: 'kirtan', btn: 'mbtn', name: 'kirtan' }];
+function anySongOn() { return SONGS.some(s => { const a = document.getElementById(s.audio); return a && !a.paused; }); }
+function kirtanLabel() {
+  SONGS.forEach(s => {
+    const a = document.getElementById(s.audio), b = document.getElementById(s.btn);
+    if (!a || !b) return;
+    const on = !a.paused, badge = b.querySelector('.kb');
+    if (badge) badge.textContent = on ? '❚❚' : '▶';
+    b.title = (on ? 'Pause ' : 'Play ') + s.name;
+    b.classList.toggle('on', on);
+  });
+  dance(anySongOn());
 }
 function stopKirtan() {
-  const k = document.getElementById('kirtan');
-  if (k) { try { k.pause(); k.currentTime = 0; } catch (e) {} }
+  SONGS.forEach(s => { const a = document.getElementById(s.audio); if (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} } });
   dance(false);
 }
-function toggleKirtan() {
-  const k = document.getElementById('kirtan');
-  if (!k) return;
-  if (k.paused) { const p = k.play(); if (p) p.catch(() => toast('Kirtan not available')); }
-  else k.pause();
+function toggleSong(i) {
+  const s = SONGS[i], a = document.getElementById(s.audio);
+  if (!a) return;
+  if (a.paused) {
+    SONGS.forEach((o, j) => { if (j !== i) { const x = document.getElementById(o.audio); if (x && !x.paused) x.pause(); } });
+    const p = a.play(); if (p) p.catch(() => toast('Song not available'));
+  } else a.pause();
 }
+function toggleKirtan() { toggleSong(0); }
 document.addEventListener('DOMContentLoaded', () => {
-  const k = document.getElementById('kirtan');
-  if (!k) return;
-  ['play', 'pause', 'ended'].forEach(ev => k.addEventListener(ev, () => { if (ev === 'ended') k.currentTime = 0; kirtanLabel(); }));
+  SONGS.forEach(s => {
+    const a = document.getElementById(s.audio);
+    if (a) ['play', 'pause', 'ended'].forEach(ev => a.addEventListener(ev, () => { if (ev === 'ended') a.currentTime = 0; kirtanLabel(); }));
+  });
 });
 
 /* ---------- Hare Krishna counting while loading (gold ring fills → count bumps) ---------- */
@@ -602,18 +686,34 @@ function showLogin(errText) {
     unlockChime();   // phones only allow sound that starts from a tap, so get it ready now
     google.script.run
       .withSuccessHandler(r => {
-        TOKEN = r.token; ls('bk_token', r.token); toast('Hare Krishna, ' + r.name + ' 🙏'); chime();
+        TOKEN = r.token; ls('bk_token', r.token); LAST_MARK = 0; markActive(); toast('Hare Krishna, ' + r.name + ' 🙏'); chime();
         if (r.data) { hkStop(); DATA = r.data; cacheData(); TAB = 'meals'; render(); } else load();   // data comes with the login
       })
       .withFailureHandler(e => { hkStop(); btn.disabled = false; err.textContent = e.message || e; })
       .login(sel.value, pin.value);
   };
 }
+/* ---------- auto logout after 1 hour without use ---------- */
+const IDLE_MS = 60 * 60 * 1000;
+let LAST_MARK = 0;
+function markActive() { const n = Date.now(); if (n - LAST_MARK > 30000) { LAST_MARK = n; ls('bk_last', String(n)); } }
+function idleTooLong() { const t = Number(ls('bk_last') || 0); return TOKEN && t && Date.now() - t > IDLE_MS; }
+function autoLogout() {
+  if (!idleTooLong()) return false;
+  closeChat(); stopKirtan();
+  if (TOKEN) google.script.run.logout(TOKEN);
+  TOKEN = null; DATA = null; ls('bk_token', null); ls('bk_cache', null); ls('bk_last', null);
+  showLogin('You were logged out after 1 hour. Please log in again.');
+  return true;
+}
+['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { if (TOKEN) markActive(); }, { passive: true }));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') autoLogout(); });
+setInterval(autoLogout, 60000);
 function logout() {
   closeChat();
   if (!confirm('Log out from this phone?')) return;
   if (TOKEN) google.script.run.logout(TOKEN);
-  TOKEN = null; DATA = null; ls('bk_token', null); ls('bk_cache', null); showLogin();
+  TOKEN = null; DATA = null; ls('bk_token', null); ls('bk_cache', null); ls('bk_last', null); showLogin();
 }
 
 /* ---------- data ---------- */
@@ -625,7 +725,7 @@ function load(quiet, announce) {
 // No refresh button: the page updates itself when it is opened again (phone unlocked, tab or app switched back)
 let LAST_LOAD = Date.now();
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && TOKEN && DATA && Date.now() - LAST_LOAD > 60000) { LAST_LOAD = Date.now(); load(true); }
+  if (document.visibilityState === 'visible' && TOKEN && DATA && !idleTooLong() && Date.now() - LAST_LOAD > 60000) { LAST_LOAD = Date.now(); load(true); }
 });
 function fail(e) {
   hkStop();
@@ -645,12 +745,18 @@ function render() {
   const a = app(); a.innerHTML = ''; a.className = 'fade';
   void a.offsetWidth;   // restart the fade animation
   const top = el('div', 'top');
-  const hi = el('div', 'hi'); hi.appendChild(document.createTextNode('Hare Krishna, ')); hi.appendChild(el('b', '', DATA.name)); hi.appendChild(document.createTextNode(' 🙏'));
+  const hi = el('div', 'hi'); hi.appendChild(el('span', 'hl', 'Hare Krishna,')); hi.appendChild(el('b', 'nm', DATA.name + ' 🙏'));
   const kb = el('button', 'kbtn'); kb.id = 'kbtn'; kb.onclick = toggleKirtan;
-  kb.innerHTML = KARTAL + '<span class="kb"></span>'; kirtanLabel(kb);
-  const right = el('div', 'tright'); right.appendChild(kb);
+  kb.innerHTML = KARTAL + '<span class="kb"></span>';
+  const mb = el('button', 'kbtn'); mb.id = 'mbtn'; mb.onclick = () => toggleSong(1);
+  mb.innerHTML = MRIDANGA_ICON + '<span class="kb"></span>';
+  const left = el('div', 'tright'); left.appendChild(kb);           // kartal on the left …
+  const right = el('div', 'tright'); right.appendChild(mb);         // … mridanga on the right
+  const mid = el('div', 'tmid');                                    // name in the middle, dancers appear under it
   const bh = el('div', 'bhakta'); bh.innerHTML = BHAKTA + MRIDANGA;
-  top.appendChild(hi); top.appendChild(bh); top.appendChild(right); a.appendChild(top);
+  mid.appendChild(hi); mid.appendChild(bh);
+  top.appendChild(left); top.appendChild(mid); top.appendChild(right); a.appendChild(top);
+  kirtanLabel();
   ({ meals: renderMeals, summary: renderSummary, balance: renderBalance, menu: renderMenu })[TAB](a);
   renderFooter(a);
 }
@@ -1032,7 +1138,10 @@ function renderMenu(a) {
 
 /* ---------- start (shows the last data instantly, then refreshes) ---------- */
 TOKEN = ls('bk_token');
-if (TOKEN) {
+if (TOKEN && !ls('bk_last')) markActive();   // logged in before this update: start the clock now
+if (TOKEN && autoLogout()) { /* away more than 1 hour → login screen */ }
+else if (TOKEN) {
+  markActive();
   try { const c = ls('bk_cache'); if (c) { DATA = JSON.parse(c); render(); } } catch (e) { DATA = null; }
   load(!!DATA);
 } else showLogin();
