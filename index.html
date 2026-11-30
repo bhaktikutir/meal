@@ -230,34 +230,30 @@
   .cmsg .ch { display:flex; justify-content:space-between; gap:8px; font-size:13px; } .cmsg .ch b { color:#7a1a1f; }
   .cmsg .ch span { color:#9a7a5a; font-size:12px; white-space:nowrap; }
   .cmsg .ct { font-size:15px; margin-top:3px; overflow-wrap:anywhere; }
-  .mindbtn { position:relative; overflow:hidden; display:flex; align-items:center; gap:12px; width:100%; margin:20px 0 6px; padding:18px 14px;
-             border:none; border-radius:18px; cursor:pointer; text-align:left; color:#fff;
-             background:linear-gradient(135deg,#4e1115 0%,#7f1d22 50%,#a3302b 100%);
-             box-shadow:0 6px 18px rgba(90,20,24,.35), inset 0 0 0 1.5px rgba(255,217,102,.7); }
-  .mindbtn::after { content:''; position:absolute; top:0; left:-60%; width:45%; height:100%; pointer-events:none;
-                    background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent); transform:skewX(-20deg);
-                    animation:mshine 4.5s ease-in-out infinite; }
-  @keyframes mshine { 0%,60% { left:-60%; } 100% { left:130%; } }
-  .mindbtn:active { transform:scale(.985); }
-  .mindbtn .mtx { flex:1; min-width:0; text-align:center; }
-  .mindbtn .mt1 { font-family:Georgia,"Times New Roman",serif; font-style:italic; font-weight:bold; font-size:22px; letter-spacing:.3px; line-height:1.2;
-                  color:#ffd966; text-shadow:0 1px 2px rgba(0,0,0,.25); }
-  .mindbtn .mt2-unused { font-size:12.5px; color:#cfe0ff; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .mindbtn .mt2 b { color:#ffd966; font-weight:bold; }
-  .chead .ct1 { font-family:Georgia,"Times New Roman",serif; font-style:italic; font-weight:bold !important; font-size:19px !important; }
+  .mindbtn { position:relative; display:flex; align-items:center; justify-content:center; width:100%; max-width:420px; margin:22px auto 6px;
+             padding:15px 54px; border:none; border-radius:999px; cursor:pointer; color:#fff;
+             background:linear-gradient(90deg,#a8430f 0%,#cf5f1d 50%,#e8843a 100%);
+             box-shadow:0 8px 18px rgba(168,67,15,.35); transition:transform .12s, box-shadow .12s; }
+  .mindbtn:active { transform:scale(.98); box-shadow:0 4px 10px rgba(168,67,15,.3); }
+  .mindbtn .mt1 { font-size:18px; font-weight:bold; letter-spacing:.2px; }
+  .mindbtn .unread { position:absolute; right:16px; top:50%; margin-top:-13px; min-width:26px; height:26px; padding:0 7px; box-sizing:border-box;
+                     border-radius:13px; background:#7a1a1f; color:#ffd966; font-size:13.5px; font-weight:bold; line-height:22px; text-align:center;
+                     border:2px solid #fff; box-shadow:0 2px 5px rgba(0,0,0,.25); animation:upop .35s ease-out; }
+  @keyframes upop { from { transform:scale(.3); } 70% { transform:scale(1.15); } to { transform:scale(1); } }
+  .chead .ct1 { font-size:17px !important; font-weight:bold !important; }
   .cmodal { position:fixed; inset:0; z-index:80; display:flex; justify-content:center; background:rgba(20,10,10,.5); }
   .cpanel { width:100%; max-width:560px; height:100%; display:flex; flex-direction:column; background:#efe7dd;
             background-image:radial-gradient(rgba(120,90,60,.07) 1px, transparent 1px); background-size:14px 14px; animation:cin .22s ease-out; }
   @keyframes cin { from { transform:translateX(30px); opacity:0; } to { transform:none; opacity:1; } }
-  .chead { display:flex; align-items:center; gap:10px; padding:12px 12px 12px 16px; background:linear-gradient(135deg,#4e1115,#8c1f24); color:#ffd966; border-bottom:2px solid var(--gold);
+  .chead { display:flex; align-items:center; gap:10px; padding:12px 12px 12px 16px; background:linear-gradient(90deg,#a8430f,#e8843a); color:#fff;
            box-shadow:0 2px 6px rgba(0,0,0,.2); flex:none; }
-  .chead button { flex:none; background:rgba(255,217,102,.18); color:#ffd966; border:none; font-size:19px; width:38px; height:38px; border-radius:50%; cursor:pointer; }
-  .chead button:active { background:rgba(255,217,102,.35); }
-  .chead .ct1 { font-weight:bold; font-size:17px; } .chead .ct2 { font-size:12px; color:#f3d9b0; } .chead > div { flex:1; }
+  .chead button { flex:none; background:rgba(255,255,255,.2); color:#fff; border:none; font-size:19px; width:38px; height:38px; border-radius:50%; cursor:pointer; }
+  .chead button:active { background:rgba(255,255,255,.35); }
+  .chead .ct1 { font-weight:bold; font-size:17px; } .chead .ct2 { font-size:12px; color:#fde3c8; } .chead > div { flex:1; }
   .cbody { flex:1; overflow-y:auto; padding:10px 10px 14px; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:6px; }
   .cday { align-self:center; background:#fbefd5; color:#8a5a2a; font-size:12px; padding:4px 12px; border-radius:10px; margin:8px 0 4px; box-shadow:0 1px 2px rgba(0,0,0,.08); }
   .bub { max-width:80%; padding:7px 10px 5px; border-radius:12px; background:#fff; box-shadow:0 1px 1.5px rgba(0,0,0,.13); align-self:flex-start; }
-  .bub.me { align-self:flex-end; background:#d9fdd3; }
+  .bub.me { align-self:flex-end; background:#fde6cf; }
   .bub .bn { font-size:13px; font-weight:bold; margin-bottom:1px; }
   .bub .bt { font-size:15px; overflow-wrap:anywhere; color:#1f1f1f; }
   .bub .bm { font-size:11px; color:#8a8a8a; text-align:right; margin-top:2px; }
@@ -265,9 +261,9 @@
   .cbar { flex:none; display:flex; align-items:flex-end; gap:8px; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); background:#f3efe9; }
   .cbar textarea { flex:1; resize:none; border:none; border-radius:22px; padding:10px 14px; font:inherit; font-size:15px; max-height:110px; min-height:42px;
                    box-sizing:border-box; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.1); }
-  .cbar .csend { width:44px; height:44px; border-radius:50%; border:none; background:linear-gradient(135deg,#8c1f24,#5a1418); color:#ffd966; font-size:19px; cursor:pointer; flex:none; }
+  .cbar .csend { width:44px; height:44px; border-radius:50%; border:none; background:linear-gradient(135deg,#a8430f,#e8843a); color:#fff; font-size:19px; cursor:pointer; flex:none; }
   .cbar .cnote { flex:1; font-size:13.5px; color:#5a4a3a; padding:6px 4px; }
-  .cbar .cedit { border:none; background:#fff; color:#8c1f24; font-weight:bold; border-radius:18px; padding:9px 16px; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.12); }
+  .cbar .cedit { border:none; background:#fff; color:#a8430f; font-weight:bold; border-radius:18px; padding:9px 16px; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.12); }
   body.noscroll { overflow:hidden; }
   .contacts .pw { text-align:center; font-size:12.5px; color:#9a7a5a; padding-top:9px; }
   /* 🌸 petals falling from the pictures while the kirtan plays */
@@ -778,17 +774,29 @@ function renderFooter(a) {
 let CHAT_DRAFT = null, CHAT_EDIT = false;
 const NAME_COLORS = ['#1c5fc4', '#c2185b', '#2e7d32', '#ad5d00', '#6a1b9a', '#00838f', '#8c1f24', '#5d4037'];
 function nameColor(n) { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return NAME_COLORS[h % NAME_COLORS.length]; }
+// 🔴 unread messages: messages from others that this phone hasn't shown in the chat yet
+function seenKey() { return 'bk_seen_' + (DATA && DATA.name || ''); }
+function msgKey(m) { return m.name + '|' + m.text; }
+function unreadCount() {
+  const C = DATA && DATA.chat; if (!C || !C.msgs) return 0;
+  let seen = []; try { seen = JSON.parse(ls(seenKey()) || '[]'); } catch (e) {}
+  return C.msgs.filter(m => !m.me && seen.indexOf(msgKey(m)) < 0).length;
+}
+function markAllSeen() {
+  const C = DATA && DATA.chat; if (!C || !C.msgs) return;
+  ls(seenKey(), JSON.stringify(C.msgs.map(msgKey).slice(0, 300)));
+}
 function renderChat(a) {
   const b = el('button', 'mindbtn'); b.type = 'button';
-  const tx = el('div', 'mtx');
-  tx.appendChild(el('div', 'mt1', 'Anything on your mind?'));
-  b.appendChild(tx);
+  b.appendChild(el('span', 'mt1', 'What\'s on your mind?'));
+  const n = unreadCount();
+  if (n) { const u = el('span', 'unread', n > 99 ? '99+' : String(n)); u.title = n + ' unread'; b.appendChild(u); }
   b.onclick = openChat;
   a.appendChild(b);
 }
 function closeChat(fromBack) {
   const m = document.getElementById('cmodal'); if (!m) return;
-  m.remove(); document.body.classList.remove('noscroll'); CHAT_EDIT = false; if (TAB === 'balance') render();
+  m.remove(); document.body.classList.remove('noscroll'); CHAT_EDIT = false; if (TAB === 'menu') render();
   if (!fromBack && history.state && history.state.chat) history.back();
 }
 window.addEventListener('popstate', () => closeChat(true));   // phone back button closes the chat
@@ -798,13 +806,14 @@ function openChat() {
   const p = el('div', 'cpanel');
   const h = el('div', 'chead');
   const x = el('button', '', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = () => closeChat();
-  const t = el('div'); t.appendChild(el('div', 'ct1', 'Anything on your mind?')); t.appendChild(el('div', 'ct2', 'One message per day · everyone can see'));
+  const t = el('div'); t.appendChild(el('div', 'ct1', 'What\'s on your mind?')); t.appendChild(el('div', 'ct2', 'One message per day · everyone can see'));
   h.appendChild(t); h.appendChild(x);
   const body = el('div', 'cbody'), bar = el('div', 'cbar');
   p.appendChild(h); p.appendChild(body); p.appendChild(bar); m.appendChild(p);
   document.body.appendChild(m); document.body.classList.add('noscroll');
   try { history.pushState({ chat: 1 }, ''); } catch (e) {}
   fillChat(body, bar);
+  markAllSeen();
 }
 function fillChat(body, bar) {
   const C = DATA.chat || { msgs: [], mine: '', max: 200 }, MAX = C.max || 200;
@@ -842,7 +851,7 @@ function fillChat(body, bar) {
     if (!t && !C.mine) { ta.focus(); return; }
     if (t === (C.mine || '')) { CHAT_EDIT = false; CHAT_DRAFT = null; fillChat(body, bar); return; }
     send.disabled = true;
-    google.script.run.withSuccessHandler(c => { DATA.chat = c; CHAT_DRAFT = null; CHAT_EDIT = false; cacheData(); chime();
+    google.script.run.withSuccessHandler(c => { DATA.chat = c; CHAT_DRAFT = null; CHAT_EDIT = false; cacheData(); markAllSeen(); chime();
                                                 toast(t ? 'Message sent 🙏' : 'Message removed'); fillChat(body, bar); })
       .withFailureHandler(e => { const m = e.message || String(e); if (m.indexOf('LOGIN') >= 0) { closeChat(); return fail(e); }
                                  send.disabled = false; toast('⚠ ' + m); })
@@ -1083,7 +1092,6 @@ function renderBalance(a) {
     const tot = el('tr', 'total'); ['Total', String(m.noon), String(m.night)].forEach(x => tot.appendChild(el('td', '', x))); t.appendChild(tot);
     det.appendChild(t); a.appendChild(det);
   });
-  renderChat(a);
 }
 
 /* ---------- 📋 menu + kitchen + Ekadashi ---------- */
@@ -1134,6 +1142,7 @@ function renderMenu(a) {
     });
     a.appendChild(e);
   }
+  renderChat(a);   // "What's on your mind?" after the Ekadashi chart
 }
 
 /* ---------- start (shows the last data instantly, then refreshes) ---------- */
