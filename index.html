@@ -265,7 +265,7 @@
   body.noscroll { overflow:hidden; }
   .contacts .pw { text-align:center; font-size:12.5px; color:#9a7a5a; padding-top:9px; }
   /* 🌸 petals falling from the pictures while the kirtan plays */
-  .petal { position:fixed; z-index:4; pointer-events:none; will-change:transform,opacity; filter:drop-shadow(0 1px 1.5px rgba(120,20,60,.3)); }
+  .petal { position:absolute; z-index:4; pointer-events:none; will-change:transform,opacity; filter:drop-shadow(0 1px 1.5px rgba(120,20,60,.3)); }
   .petal svg { display:block; width:100%; height:100%; }
   /* footer */
   .contacts { background:#fff; border-radius:16px; padding:12px 16px; box-shadow:0 2px 10px rgba(0,0,0,.07); margin-top:18px; }
@@ -417,7 +417,7 @@ function flowerSvg(c) {
 function petals(on) {
   clearInterval(PETAL_T); PETAL_T = null;
   if (!on) { document.querySelectorAll('.petal').forEach(p => p.remove()); return; }
-  if (document.body.animate) PETAL_T = setInterval(dropPetal, 650);
+  if (document.body.animate) PETAL_T = setInterval(dropPetal, 900);
 }
 // Where the blossoms are in the picture: found from its pink pixels (top part = the branches); a fixed list if that fails
 let BLOOMS = null, RECENT = [];
@@ -431,13 +431,16 @@ function bloomSpots(img) {
     const d = x.getImageData(0, 0, w, h).data;
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const fx = (i + 0.5) / w, fy = (j + 0.5) / h;
-      // only the flowering branches: along the top (not the crown), down the right edge, and the upper left edge
-      if (!((fy < 0.3 && (fx < 0.35 || fx > 0.58)) || fx > 0.8 || (fx < 0.12 && fy < 0.6))) continue;
+      // every flower in the picture (branches, Krishna's crown, Radha's hair) - but not the pink clothes at the bottom
+      if (fy > 0.55 && fx > 0.15 && fx < 0.8) continue;
+      if (fx > 0.3 && fx < 0.47 && fy > 0.3 && fy < 0.6) continue;     // Krishna's cheek is pink too - skip it
       const k = (j * w + i) * 4, r = d[k], g = d[k + 1], b = d[k + 2];
       if (r > 150 && r > g + 40 && b > g + 5 && (r - Math.min(g, b)) / r > 0.25) pts.push([fx, fy]);
     }
   } catch (e) {}
-  if (pts.length < 5) pts = [[.03, .05], [.12, .08], [.2, .04], [.06, .3], [.04, .5], [.62, .06], [.83, .05], [.9, .12], [.95, .3], [.93, .55], [.96, .75], [.95, .92]];
+  if (pts.length < 5) pts = [[.03, .05], [.12, .08], [.2, .04], [.06, .3], [.04, .5], [.62, .06], [.64, .4], [.83, .05], [.9, .12], [.95, .3], [.93, .55], [.96, .75]];
+  // Krishna's crown flowers are white/gold, so add them by hand (positions in this right.jpg)
+  pts.push([0.44, 0.11], [0.49, 0.17], [0.52, 0.22], [0.54, 0.27], [0.51, 0.29]);
   const cells = {};                                    // one spot per blossom cluster, so every branch gets its turn
   pts.forEach(q => { const key = Math.floor(q[0] / 0.07) + ':' + Math.floor(q[1] / 0.07);
                      (cells[key] = cells[key] || []).push(q); });
@@ -461,39 +464,41 @@ function branchSpot(img) {   // a random blossom of the picture, in screen posit
 }
 function dropPetal() {
   if (document.hidden || document.getElementById('cmodal')) return;
-  const imgs = document.querySelectorAll('#photos img');
+  const bh = document.querySelector('.bhakta'), imgs = document.querySelectorAll('#photos img');
   const src = imgs.length ? imgs[imgs.length - 1] : null;           // only the right-hand picture
-  let st = src ? branchSpot(src) : null, bud = true;
-  if (!st) { st = { x: Math.random() * innerWidth, y: -24 }; bud = false; }   // picture scrolled away → drift in from the top
+  if (!bh || !src) return;
+  const st = branchSpot(src); if (!st) return;                       // only when a flower of the picture is on screen
+  const B = bh.getBoundingClientRect();
+  const feet = B.bottom - 4;                                         // they fall down to the devotees' feet
+  if (feet <= st.y + 20) return;
   const p = document.createElement('div'); p.className = 'petal';
-  const size = 13 + Math.random() * 8;
-  p.style.cssText = 'left:' + (st.x - size / 2) + 'px;top:' + (st.y - size / 2) + 'px;width:' + size + 'px;height:' + size + 'px;';
+  const size = 10 + Math.random() * 6;
+  p.style.cssText = 'left:' + (st.x - size / 2 + scrollX) + 'px;top:' + (st.y - size / 2 + scrollY) + 'px;width:' + size + 'px;height:' + size + 'px;';
   p.innerHTML = flowerSvg(FLOWERS[Math.floor(Math.random() * FLOWERS.length)]);
   document.body.appendChild(p);
-  // slow fall through the whole screen, swaying left and right like a real flower
-  const fall = innerHeight + 40 - st.y, budMs = bud ? 1600 : 0;
-  const dur = budMs + fall * (11 + Math.random() * 5);              // ≈ 9-13 s from top to bottom
-  const drift = (Math.random() - 0.5) * 140, amp = 16 + Math.random() * 22, spin = (Math.random() < 0.5 ? -1 : 1) * (90 + Math.random() * 160);
+  const fall = feet - st.y, budMs = 1600;
+  const dur = budMs + 4200 + Math.random() * 2200;                  // slow: ≈ 6-8 s from the branch to the feet
+  const toward = (B.left + B.width / 2 - st.x) * 0.35;               // drift a little towards the devotees
+  const drift = toward + (Math.random() - 0.5) * 60, amp = 12 + Math.random() * 16, spin = (Math.random() < 0.5 ? -1 : 1) * (90 + Math.random() * 160);
   const T = (x, y, r, sc) => 'translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg) scale(' + sc + ')';
-  const k = [], b0 = budMs / dur;
-  if (bud) {
-    k.push({ transform: T(0, 0, 0, 0.25), opacity: 0, offset: 0 });            // a bud opens on the branch …
-    k.push({ transform: T(0, 0, -14, 1), opacity: 1, offset: b0 * 0.45 });
-    k.push({ transform: T(0, 1, 12, 1), opacity: 1, offset: b0 * 0.75 });      // … sways in the breeze …
-    k.push({ transform: T(0, 3, 0, 1), opacity: 1, offset: b0 });               // … and lets go
-  } else k.push({ transform: T(0, 0, 0, 1), opacity: 0, offset: 0 });
-  const N = 8, grow = 1.3 + Math.random() * 0.5;                     // gets bigger as it comes closer (≈ 2.3-2.8×)
+  const b0 = budMs / dur, k = [
+    { transform: T(0, 0, 0, 0.25), opacity: 0, offset: 0 },          // a bud opens on the branch …
+    { transform: T(0, 0, -14, 1), opacity: 1, offset: b0 * 0.45 },
+    { transform: T(0, 1, 12, 1), opacity: 1, offset: b0 * 0.75 },    // … sways in the breeze …
+    { transform: T(0, 3, 0, 1), opacity: 1, offset: b0 },            // … and lets go
+  ];
+  const N = 6, grow = 0.6 + Math.random() * 0.4;                     // gets bigger as it comes down (≈ 1.6-2×)
   for (let i = 1; i <= N; i++) {
-    const f = i / N, sway = (i % 2 ? 1 : -1) * amp * (1 - f * 0.3);
-    k.push({ transform: T(drift * f + sway, fall * 0.92 * f, spin * f + (i % 2 ? 18 : -18), 1 + grow * f),
+    const f = i / N, sway = i === N ? 0 : (i % 2 ? 1 : -1) * amp * (1 - f * 0.4);
+    k.push({ transform: T(drift * f + sway, fall * f, spin * f + (i === N ? 0 : i % 2 ? 16 : -16), 1 + grow * f),
              opacity: 1, offset: b0 + (1 - b0) * 0.9 * f });
   }
-  const ex = drift, ey = fall * 0.92, er = spin;
-  k.push({ transform: T(ex, ey + 4, er, (1 + grow) * 1.3), opacity: 1, offset: b0 + (1 - b0) * 0.95 });   // bump …
-  k.push({ transform: T(ex, ey + 6, er, 0.2), opacity: 0, offset: 1 });                                  // … and vanish
+  k.push({ transform: T(drift, fall - 2, spin, (1 + grow) * 1.25), opacity: 1, offset: b0 + (1 - b0) * 0.95 });  // bump …
+  k.push({ transform: T(drift, fall, spin, 0.2), opacity: 0, offset: 1 });                                       // … and vanish
   const an = p.animate(k, { duration: dur, easing: 'linear' });
   an.onfinish = () => p.remove();
 }
+
 function dance(on) {
   const b = document.body; b.classList.toggle('kirtan-on', !!on);
   petals(on);
