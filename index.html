@@ -230,22 +230,24 @@
   .cmsg .ch { display:flex; justify-content:space-between; gap:8px; font-size:13px; } .cmsg .ch b { color:#7a1a1f; }
   .cmsg .ch span { color:#9a7a5a; font-size:12px; white-space:nowrap; }
   .cmsg .ct { font-size:15px; margin-top:3px; overflow-wrap:anywhere; }
-  .mindbtn { position:relative; display:flex; align-items:center; justify-content:center; width:100%; max-width:420px; margin:22px auto 6px;
-             padding:15px 54px; border:none; border-radius:999px; cursor:pointer; color:#fff;
-             background:linear-gradient(90deg,#a8430f 0%,#cf5f1d 50%,#e8843a 100%);
-             box-shadow:0 8px 18px rgba(168,67,15,.35); transition:transform .12s, box-shadow .12s; }
-  .mindbtn:active { transform:scale(.98); box-shadow:0 4px 10px rgba(168,67,15,.3); }
-  .mindbtn .mt1 { font-size:18px; font-weight:bold; letter-spacing:.2px; }
-  .mindbtn .unread { position:absolute; right:16px; top:50%; margin-top:-13px; min-width:26px; height:26px; padding:0 7px; box-sizing:border-box;
-                     border-radius:13px; background:#7a1a1f; color:#ffd966; font-size:13.5px; font-weight:bold; line-height:22px; text-align:center;
-                     border:2px solid #fff; box-shadow:0 2px 5px rgba(0,0,0,.25); animation:upop .35s ease-out; }
+  .mindwrap { display:flex; justify-content:center; margin:30px 0 18px; }
+  .mindbtn { position:relative; width:220px; height:128px; padding:0; border:none; border-radius:80px / 64px; cursor:pointer;
+             color:#fff; text-align:center; line-height:1.05;
+             background:linear-gradient(120deg,#e58a24 0%,#c9541a 45%,#9c3008 100%);
+             box-shadow:0 10px 20px rgba(124,38,4,.35); transition:transform .12s; }
+  .mindbtn:active { transform:scale(.96); }
+  .mindbtn .mt0 { display:block; font-size:19px; font-weight:bold; letter-spacing:.4px; }
+  .mindbtn .mt1 { display:block; font-size:27px; font-weight:bold; letter-spacing:.4px; text-shadow:0 1px 2px rgba(0,0,0,.25); }
+  .mindbtn .unread { position:absolute; top:2px; right:4px; min-width:40px; height:40px; padding:0 9px; box-sizing:border-box;
+                     border-radius:20px; background:#d7141c; color:#fff; font-size:20px; font-weight:bold; line-height:40px; text-align:center;
+                     box-shadow:0 3px 8px rgba(0,0,0,.3); animation:upop .35s ease-out; }
   @keyframes upop { from { transform:scale(.3); } 70% { transform:scale(1.15); } to { transform:scale(1); } }
   .chead .ct1 { font-size:17px !important; font-weight:bold !important; }
   .cmodal { position:fixed; inset:0; z-index:80; display:flex; justify-content:center; background:rgba(20,10,10,.5); }
   .cpanel { width:100%; max-width:560px; height:100%; display:flex; flex-direction:column; background:#efe7dd;
             background-image:radial-gradient(rgba(120,90,60,.07) 1px, transparent 1px); background-size:14px 14px; animation:cin .22s ease-out; }
   @keyframes cin { from { transform:translateX(30px); opacity:0; } to { transform:none; opacity:1; } }
-  .chead { display:flex; align-items:center; gap:10px; padding:12px 12px 12px 16px; background:linear-gradient(90deg,#a8430f,#e8843a); color:#fff;
+  .chead { display:flex; align-items:center; gap:10px; padding:12px 12px 12px 16px; background:linear-gradient(90deg,#7c2604,#cc5512); color:#fff;
            box-shadow:0 2px 6px rgba(0,0,0,.2); flex:none; }
   .chead button { flex:none; background:rgba(255,255,255,.2); color:#fff; border:none; font-size:19px; width:38px; height:38px; border-radius:50%; cursor:pointer; }
   .chead button:active { background:rgba(255,255,255,.35); }
@@ -261,9 +263,9 @@
   .cbar { flex:none; display:flex; align-items:flex-end; gap:8px; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); background:#f3efe9; }
   .cbar textarea { flex:1; resize:none; border:none; border-radius:22px; padding:10px 14px; font:inherit; font-size:15px; max-height:110px; min-height:42px;
                    box-sizing:border-box; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.1); }
-  .cbar .csend { width:44px; height:44px; border-radius:50%; border:none; background:linear-gradient(135deg,#a8430f,#e8843a); color:#fff; font-size:19px; cursor:pointer; flex:none; }
+  .cbar .csend { width:44px; height:44px; border-radius:50%; border:none; background:linear-gradient(135deg,#7c2604,#cc5512); color:#fff; font-size:19px; cursor:pointer; flex:none; }
   .cbar .cnote { flex:1; font-size:13.5px; color:#5a4a3a; padding:6px 4px; }
-  .cbar .cedit { border:none; background:#fff; color:#a8430f; font-weight:bold; border-radius:18px; padding:9px 16px; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.12); }
+  .cbar .cedit { border:none; background:#fff; color:#7c2604; font-weight:bold; border-radius:18px; padding:9px 16px; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.12); }
   body.noscroll { overflow:hidden; }
   .contacts .pw { text-align:center; font-size:12.5px; color:#9a7a5a; padding-top:9px; }
   /* 🌸 petals falling from the pictures while the kirtan plays */
@@ -786,13 +788,14 @@ function markAllSeen() {
   const C = DATA && DATA.chat; if (!C || !C.msgs) return;
   ls(seenKey(), JSON.stringify(C.msgs.map(msgKey).slice(0, 300)));
 }
-function renderChat(a) {
+function renderChat(a) {   // speech-bubble button: "Messages" (or "New Messages") with the unread number in a red circle
+  const w = el('div', 'mindwrap');
   const b = el('button', 'mindbtn'); b.type = 'button';
-  b.appendChild(el('span', 'mt1', 'What\'s on your mind?'));
   const n = unreadCount();
+  b.appendChild(el('span', 'mt1', 'Messages'));
   if (n) { const u = el('span', 'unread', n > 99 ? '99+' : String(n)); u.title = n + ' unread'; b.appendChild(u); }
   b.onclick = openChat;
-  a.appendChild(b);
+  w.appendChild(b); a.appendChild(w);
 }
 function closeChat(fromBack) {
   const m = document.getElementById('cmodal'); if (!m) return;
@@ -806,7 +809,7 @@ function openChat() {
   const p = el('div', 'cpanel');
   const h = el('div', 'chead');
   const x = el('button', '', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = () => closeChat();
-  const t = el('div'); t.appendChild(el('div', 'ct1', 'What\'s on your mind?')); t.appendChild(el('div', 'ct2', 'One message per day · everyone can see'));
+  const t = el('div'); t.appendChild(el('div', 'ct1', 'Messages')); t.appendChild(el('div', 'ct2', 'One message per day · everyone can see'));
   h.appendChild(t); h.appendChild(x);
   const body = el('div', 'cbody'), bar = el('div', 'cbar');
   p.appendChild(h); p.appendChild(body); p.appendChild(bar); m.appendChild(p);
@@ -841,7 +844,7 @@ function fillChat(body, bar) {
     bar.appendChild(e);
     return;
   }
-  const ta = el('textarea'); ta.maxLength = MAX; ta.rows = 1; ta.placeholder = C.mine ? 'Change today\'s message…' : 'Type a message…';
+  const ta = el('textarea'); ta.maxLength = MAX; ta.rows = 1; ta.placeholder = C.mine ? 'Change today\'s message…' : 'What\'s on your mind?';
   ta.value = CHAT_DRAFT !== null ? CHAT_DRAFT : '';
   const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(110, ta.scrollHeight) + 'px'; };
   ta.oninput = () => { CHAT_DRAFT = ta.value; grow(); };
