@@ -230,17 +230,15 @@
   .cmsg .ch { display:flex; justify-content:space-between; gap:8px; font-size:13px; } .cmsg .ch b { color:#7a1a1f; }
   .cmsg .ch span { color:#9a7a5a; font-size:12px; white-space:nowrap; }
   .cmsg .ct { font-size:15px; margin-top:3px; overflow-wrap:anywhere; }
-  .mindwrap { display:flex; justify-content:center; margin:30px 0 18px; }
-  .mindbtn { position:relative; width:220px; height:128px; padding:0; border:none; border-radius:80px / 64px; cursor:pointer;
-             color:#fff; text-align:center; line-height:1.05;
-             background:linear-gradient(120deg,#e58a24 0%,#c9541a 45%,#9c3008 100%);
-             box-shadow:0 10px 20px rgba(124,38,4,.35); transition:transform .12s; }
-  .mindbtn:active { transform:scale(.96); }
-  .mindbtn .mt0 { display:block; font-size:19px; font-weight:bold; letter-spacing:.4px; }
-  .mindbtn .mt1 { display:block; font-size:27px; font-weight:bold; letter-spacing:.4px; text-shadow:0 1px 2px rgba(0,0,0,.25); }
-  .mindbtn .unread { position:absolute; top:2px; right:4px; min-width:40px; height:40px; padding:0 9px; box-sizing:border-box;
-                     border-radius:20px; background:#d7141c; color:#fff; font-size:20px; font-weight:bold; line-height:40px; text-align:center;
-                     box-shadow:0 3px 8px rgba(0,0,0,.3); animation:upop .35s ease-out; }
+  .mindbtn { position:relative; display:flex; align-items:center; justify-content:center; width:100%; margin:22px 0 8px;
+             padding:18px 58px; border:none; border-radius:999px; cursor:pointer; color:#fff;
+             background:linear-gradient(90deg,#7c2604 0%,#a93a0a 50%,#cc5512 100%);
+             box-shadow:0 8px 20px rgba(124,38,4,.45), inset 0 0 0 1.5px rgba(255,217,102,.55); transition:transform .12s, box-shadow .12s; }
+  .mindbtn:active { transform:scale(.98); box-shadow:0 4px 10px rgba(124,38,4,.35); }
+  .mindbtn .mt1 { font-size:20px; font-weight:bold; letter-spacing:.5px; text-shadow:0 1px 2px rgba(0,0,0,.3); }
+  .mindbtn .unread { position:absolute; right:16px; top:50%; margin-top:-13px; min-width:26px; height:26px; padding:0 7px; box-sizing:border-box;
+                     border-radius:13px; background:#ffd966; color:#7c2604; border-color:#fff; font-size:13.5px; font-weight:bold; line-height:22px; text-align:center;
+                     border:2px solid #fff; box-shadow:0 2px 5px rgba(0,0,0,.25); animation:upop .35s ease-out; }
   @keyframes upop { from { transform:scale(.3); } 70% { transform:scale(1.15); } to { transform:scale(1); } }
   .chead .ct1 { font-size:17px !important; font-weight:bold !important; }
   .cmodal { position:fixed; inset:0; z-index:80; display:flex; justify-content:center; background:rgba(20,10,10,.5); }
@@ -788,14 +786,13 @@ function markAllSeen() {
   const C = DATA && DATA.chat; if (!C || !C.msgs) return;
   ls(seenKey(), JSON.stringify(C.msgs.map(msgKey).slice(0, 300)));
 }
-function renderChat(a) {   // speech-bubble button: "Messages" (or "New Messages") with the unread number in a red circle
-  const w = el('div', 'mindwrap');
+function renderChat(a) {
   const b = el('button', 'mindbtn'); b.type = 'button';
-  const n = unreadCount();
   b.appendChild(el('span', 'mt1', 'Messages'));
+  const n = unreadCount();
   if (n) { const u = el('span', 'unread', n > 99 ? '99+' : String(n)); u.title = n + ' unread'; b.appendChild(u); }
   b.onclick = openChat;
-  w.appendChild(b); a.appendChild(w);
+  a.appendChild(b);
 }
 function closeChat(fromBack) {
   const m = document.getElementById('cmodal'); if (!m) return;
