@@ -224,9 +224,52 @@
   .cmsg .ch { display:flex; justify-content:space-between; gap:8px; font-size:13px; } .cmsg .ch b { color:#7a1a1f; }
   .cmsg .ch span { color:#9a7a5a; font-size:12px; white-space:nowrap; }
   .cmsg .ct { font-size:15px; margin-top:3px; overflow-wrap:anywhere; }
+  .mindbtn { position:relative; overflow:hidden; display:flex; align-items:center; gap:12px; width:100%; margin:20px 0 6px; padding:18px 14px;
+             border:none; border-radius:18px; cursor:pointer; text-align:left; color:#fff;
+             background:linear-gradient(135deg,#14306b 0%,#1f4fa3 55%,#2f6fd6 100%);
+             box-shadow:0 6px 18px rgba(20,48,107,.35), inset 0 0 0 1.5px rgba(255,217,102,.55); }
+  .mindbtn::after { content:''; position:absolute; top:0; left:-60%; width:45%; height:100%; pointer-events:none;
+                    background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent); transform:skewX(-20deg);
+                    animation:mshine 4.5s ease-in-out infinite; }
+  @keyframes mshine { 0%,60% { left:-60%; } 100% { left:130%; } }
+  .mindbtn:active { transform:scale(.985); }
+  .mindbtn .mtx { flex:1; min-width:0; text-align:center; padding:0 40px; }
+  .mindbtn .mgo { position:absolute; right:14px; top:50%; margin-top:-18px; }
+  .mindbtn .mt1 { font-family:Georgia,"Times New Roman",serif; font-style:italic; font-weight:bold; font-size:22px; letter-spacing:.3px; line-height:1.2;
+                  color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.25); }
+  .mindbtn .mt2 { font-size:12.5px; color:#cfe0ff; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mindbtn .mt2 b { color:#ffd966; font-weight:bold; }
+  .mindbtn .mgo { flex:none; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+                  background:linear-gradient(135deg,#ffe08a,#e0a82e); color:#14306b; font-size:20px; font-weight:bold; box-shadow:0 2px 6px rgba(0,0,0,.25); }
+  .chead .ct1 { font-family:Georgia,"Times New Roman",serif; font-style:italic; font-weight:bold !important; font-size:19px !important; }
+  .cmodal { position:fixed; inset:0; z-index:80; display:flex; justify-content:center; background:rgba(20,10,10,.5); }
+  .cpanel { width:100%; max-width:560px; height:100%; display:flex; flex-direction:column; background:#efe7dd;
+            background-image:radial-gradient(rgba(120,90,60,.07) 1px, transparent 1px); background-size:14px 14px; animation:cin .22s ease-out; }
+  @keyframes cin { from { transform:translateX(30px); opacity:0; } to { transform:none; opacity:1; } }
+  .chead { display:flex; align-items:center; gap:10px; padding:10px 12px; background:linear-gradient(135deg,#2f80ed,#1c5fc4); color:#fff;
+           box-shadow:0 2px 6px rgba(0,0,0,.2); flex:none; }
+  .chead button { background:none; color:#fff; border:none; font-size:24px; width:38px; height:38px; border-radius:50%; cursor:pointer; }
+  .chead button:active { background:rgba(255,255,255,.2); }
+  .chead .ct1 { font-weight:bold; font-size:17px; } .chead .ct2 { font-size:12px; opacity:.85; }
+  .cbody { flex:1; overflow-y:auto; padding:10px 10px 14px; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:6px; }
+  .cday { align-self:center; background:#e1f0fb; color:#4a6a8a; font-size:12px; padding:4px 12px; border-radius:10px; margin:8px 0 4px; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  .bub { max-width:80%; padding:7px 10px 5px; border-radius:12px; background:#fff; box-shadow:0 1px 1.5px rgba(0,0,0,.13); align-self:flex-start; }
+  .bub.me { align-self:flex-end; background:#d9fdd3; }
+  .bub .bn { font-size:13px; font-weight:bold; margin-bottom:1px; }
+  .bub .bt { font-size:15px; overflow-wrap:anywhere; color:#1f1f1f; }
+  .bub .bm { font-size:11px; color:#8a8a8a; text-align:right; margin-top:2px; }
+  .cempty { align-self:center; margin-top:30%; color:#7a6a5a; font-size:14px; background:rgba(255,255,255,.7); padding:8px 14px; border-radius:12px; }
+  .cbar { flex:none; display:flex; align-items:flex-end; gap:8px; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); background:#f3efe9; }
+  .cbar textarea { flex:1; resize:none; border:none; border-radius:22px; padding:10px 14px; font:inherit; font-size:15px; max-height:110px; min-height:42px;
+                   box-sizing:border-box; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.1); }
+  .cbar .csend { width:44px; height:44px; border-radius:50%; border:none; background:linear-gradient(135deg,#2f80ed,#1c5fc4); color:#fff; font-size:19px; cursor:pointer; flex:none; }
+  .cbar .cnote { flex:1; font-size:13.5px; color:#5a4a3a; padding:6px 4px; }
+  .cbar .cedit { border:none; background:#fff; color:#1c5fc4; font-weight:bold; border-radius:18px; padding:9px 16px; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.12); }
+  body.noscroll { overflow:hidden; }
   .contacts .pw { text-align:center; font-size:12.5px; color:#9a7a5a; padding-top:9px; }
   /* 🌸 petals falling from the pictures while the kirtan plays */
-  .petal { position:absolute; z-index:40; pointer-events:none; border-radius:60% 0 60% 0; box-shadow:0 1px 2px rgba(0,0,0,.18); will-change:transform,opacity; }
+  .petal { position:absolute; z-index:40; pointer-events:none; will-change:transform,opacity; filter:drop-shadow(0 1px 1.5px rgba(120,20,60,.3)); }
+  .petal svg { display:block; width:100%; height:100%; }
   /* footer */
   .contacts { background:#fff; border-radius:16px; padding:12px 16px; box-shadow:0 2px 10px rgba(0,0,0,.07); margin-top:18px; }
   .contacts div { padding:6px 0; font-size:14px; border-bottom:1px dashed #eee; }
@@ -364,35 +407,77 @@ let STG = null;
 const STEP = 20000;   // each step lasts 20 seconds, then the whole cycle loops again
 const STAGES = [['st1', STEP], ['sA', STEP], ['sL', STEP], ['sR', STEP], ['sA', STEP], ['st3', STEP], ['st4', STEP], ['sJ', STEP], ['st5', STEP]];
 // slow starting → walking ahead → walking left → walking right → walking ahead → faster → spin → jumping → fastest
-// 🌸 Flower petals fall from the pictures onto the dancing devotees while the kirtan plays
+// 🌸 Pink flowers fall from the right-hand picture onto the dancing devotees while the kirtan plays
 let PETAL_T = null;
-const PETAL_COLORS = ['#f7a325', '#ffc93c', '#ef5b8a', '#f48fb1', '#ffffff', '#ff7043', '#ffd54f'];
+// pink blossoms like the flowers in the right-hand picture: [petal colour, petal edge, centre]
+const FLOWERS = [['#f8bbd0', '#ec6f9b', '#c2185b'], ['#f48fb1', '#d81b60', '#ffd54f'], ['#fce4ec', '#f48fb1', '#e91e63'], ['#ff8fb8', '#e0457b', '#ffe082']];
+function flowerSvg(c) {
+  let s = '<svg viewBox="-12 -12 24 24">';
+  for (let i = 0; i < 5; i++) s += '<ellipse cx="0" cy="-6" rx="4.6" ry="6.2" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width=".8" transform="rotate(' + (i * 72) + ')"/>';
+  for (let i = 0; i < 5; i++) s += '<line x1="0" y1="0" x2="0" y2="-3.6" stroke="' + c[2] + '" stroke-width=".7" transform="rotate(' + (i * 72 + 36) + ')"/>';
+  return s + '<circle r="2.4" fill="' + c[2] + '"/></svg>';
+}
 function petals(on) {
   clearInterval(PETAL_T); PETAL_T = null;
   if (!on) { document.querySelectorAll('.petal').forEach(p => p.remove()); return; }
-  if (document.body.animate) PETAL_T = setInterval(dropPetal, 300);
+  if (document.body.animate) PETAL_T = setInterval(dropPetal, 480);
+}
+// Where the blossoms are in the picture: found from its pink pixels (top part = the branches); a fixed list if that fails
+let BLOOMS = null;
+function bloomSpots(img) {
+  if (BLOOMS) return BLOOMS;
+  let pts = [];
+  try {
+    const w = 60, h = Math.max(1, Math.round(60 * img.naturalHeight / img.naturalWidth));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data;
+    for (let j = 0; j < h * 0.45; j++) for (let i = 0; i < w; i++) {
+      const k = (j * w + i) * 4, r = d[k], g = d[k + 1], b = d[k + 2];
+      if (r > 150 && r > g + 40 && b > g + 5 && (r - Math.min(g, b)) / r > 0.25) pts.push([(i + 0.5) / w, (j + 0.5) / h]);
+    }
+  } catch (e) {}
+  if (pts.length < 5) pts = [[.05, .05], [.12, .08], [.2, .04], [.13, .24], [.83, .05], [.86, .1], [.95, .05], [.98, .27]];
+  return (BLOOMS = pts);
+}
+function branchSpot(img) {   // a random blossom of the picture, in screen position (the picture is shown cropped to fit)
+  if (!img.complete || !img.naturalWidth) return null;
+  const R = img.getBoundingClientRect(), nw = img.naturalWidth, nh = img.naturalHeight;
+  const sc = Math.max(R.width / nw, R.height / nh), ox = (R.width - nw * sc) / 2, oy = (R.height - nh * sc) / 2;
+  const pts = bloomSpots(img);
+  for (let t = 0; t < 8; t++) {
+    const q = pts[Math.floor(Math.random() * pts.length)];
+    const x = R.left + ox + q[0] * nw * sc, y = R.top + oy + q[1] * nh * sc;
+    if (x > R.left + 6 && x < R.right - 6 && y > R.top + 6 && y < R.bottom - 6) return { x: x, y: y };
+  }
+  return null;
 }
 function dropPetal() {
   if (document.hidden) return;
   const bh = document.querySelector('.bhakta'); if (!bh) return;
   const B = bh.getBoundingClientRect(); if (B.bottom < 0 || B.top > innerHeight) return;
-  const ph = document.getElementById('photos');
-  const P = ph ? ph.getBoundingClientRect() : { left: B.left - 90, right: B.right + 90, top: B.top - 120, bottom: B.top - 50 };
-  const sx = P.left + Math.random() * (P.right - P.left), sy = P.top + (P.bottom - P.top) * (0.5 + Math.random() * 0.45) + scrollY;
+  const imgs = document.querySelectorAll('#photos img');
+  const src = imgs.length ? imgs[imgs.length - 1] : null;           // only the right-hand picture
+  const st = src ? branchSpot(src) : null;
+  if (!st) return;
+  const sx = st.x, sy = st.y + scrollY;
   const tx = B.left + B.width / 2 + (Math.random() - 0.5) * 80, ty = B.top + B.height * (0.1 + Math.random() * 0.8) + scrollY;
   const p = document.createElement('div'); p.className = 'petal';
-  const size = 7 + Math.random() * 6;
-  p.style.cssText = 'left:' + sx + 'px;top:' + sy + 'px;width:' + size + 'px;height:' + (size * 0.7) + 'px;background:' +
-                    PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)];
+  const size = 13 + Math.random() * 7;
+  p.style.cssText = 'left:' + (sx - size / 2) + 'px;top:' + (sy - size / 2) + 'px;width:' + size + 'px;height:' + size + 'px;';
+  p.innerHTML = flowerSvg(FLOWERS[Math.floor(Math.random() * FLOWERS.length)]);
   document.body.appendChild(p);
-  const dx = tx - sx, dy = ty - sy, sw = (Math.random() - 0.5) * 50, rot = (Math.random() < 0.5 ? -1 : 1) * (220 + Math.random() * 320);
+  const dx = tx - sx, dy = ty - sy, sw = (Math.random() - 0.5) * 40, rot = (Math.random() < 0.5 ? -1 : 1) * (120 + Math.random() * 200);
+  const T = (x, y, r, sc) => 'translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg) scale(' + sc + ')';
   const an = p.animate([
-    { transform: 'translate(0,0) rotate(0deg)', opacity: 0 },
-    { transform: 'translate(' + (dx * 0.25 + sw) + 'px,' + (dy * 0.25) + 'px) rotate(' + (rot * 0.25) + 'deg)', opacity: 1, offset: 0.2 },
-    { transform: 'translate(' + (dx * 0.65 - sw) + 'px,' + (dy * 0.65) + 'px) rotate(' + (rot * 0.65) + 'deg)', opacity: 1, offset: 0.62 },
-    { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rot + 'deg)', opacity: 0.9, offset: 0.9 },
-    { transform: 'translate(' + dx + 'px,' + (dy + 6) + 'px) rotate(' + rot + 'deg)', opacity: 0 },
-  ], { duration: 2300 + Math.random() * 1400, easing: 'ease-in' });
+    { transform: T(0, 0, 0, 0.25), opacity: 0 },                                       // a bud opens on the branch …
+    { transform: T(0, 0, -14, 1), opacity: 1, offset: 0.12 },
+    { transform: T(0, 1, 12, 1), opacity: 1, offset: 0.2 },                            // … sways in the breeze …
+    { transform: T(sw * 0.15, 8, -6, 1), opacity: 1, offset: 0.28 },                   // … lets go …
+    { transform: T(dx * 0.5 + sw, dy * 0.5, rot * 0.5, 1), opacity: 1, offset: 0.62 },  // … and floats down
+    { transform: T(dx, dy, rot, 1), opacity: 0.95, offset: 0.9 },                      // onto the devotees
+    { transform: T(dx, dy + 6, rot, 0.9), opacity: 0 },
+  ], { duration: 3400 + Math.random() * 1400, easing: 'ease-in-out' });
   an.onfinish = () => p.remove();
 }
 function dance(on) {
@@ -506,6 +591,7 @@ function showLogin(errText) {
   };
 }
 function logout() {
+  closeChat();
   if (!confirm('Log out from this phone?')) return;
   if (TOKEN) google.script.run.logout(TOKEN);
   TOKEN = null; DATA = null; ls('bk_token', null); ls('bk_cache', null); showLogin();
@@ -563,41 +649,85 @@ function renderFooter(a) {
   const out = el('button', 'logout', 'Log out'); out.onclick = logout; a.appendChild(out);
 }
 
-/* ---------- 💬 one message per day ---------- */
-let CHAT_DRAFT = null;
+/* ---------- 💬 one message per day: blue button → WhatsApp-style chat screen ---------- */
+let CHAT_DRAFT = null, CHAT_EDIT = false;
+const NAME_COLORS = ['#1c5fc4', '#c2185b', '#2e7d32', '#ad5d00', '#6a1b9a', '#00838f', '#8c1f24', '#5d4037'];
+function nameColor(n) { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return NAME_COLORS[h % NAME_COLORS.length]; }
 function renderChat(a) {
+  const b = el('button', 'mindbtn'); b.type = 'button';
+  const tx = el('div', 'mtx');
+  tx.appendChild(el('div', 'mt1', 'Anything on your mind?'));
+  b.appendChild(tx); b.appendChild(el('div', 'mgo', '›'));
+  b.onclick = openChat;
+  a.appendChild(b);
+}
+function closeChat(fromBack) {
+  const m = document.getElementById('cmodal'); if (!m) return;
+  m.remove(); document.body.classList.remove('noscroll'); CHAT_EDIT = false; if (TAB === 'balance') render();
+  if (!fromBack && history.state && history.state.chat) history.back();
+}
+window.addEventListener('popstate', () => closeChat(true));   // phone back button closes the chat
+function openChat() {
+  if (document.getElementById('cmodal')) return;
+  const m = el('div', 'cmodal'); m.id = 'cmodal';
+  const p = el('div', 'cpanel');
+  const h = el('div', 'chead');
+  const x = el('button', '', '←'); x.type = 'button'; x.setAttribute('aria-label', 'Back'); x.onclick = () => closeChat();
+  const t = el('div'); t.appendChild(el('div', 'ct1', 'Anything on your mind?')); t.appendChild(el('div', 'ct2', 'One message per day · everyone can see'));
+  h.appendChild(x); h.appendChild(t);
+  const body = el('div', 'cbody'), bar = el('div', 'cbar');
+  p.appendChild(h); p.appendChild(body); p.appendChild(bar); m.appendChild(p);
+  document.body.appendChild(m); document.body.classList.add('noscroll');
+  try { history.pushState({ chat: 1 }, ''); } catch (e) {}
+  fillChat(body, bar);
+}
+function fillChat(body, bar) {
   const C = DATA.chat || { msgs: [], mine: '', max: 200 }, MAX = C.max || 200;
-  a.appendChild(el('h2', '', '💬 Do you wanna say anything?'));
-  const box = el('div', 'chatbox');
-  box.appendChild(el('div', 'sub', C.mine ? 'You sent today\'s message 🙏 You can change it until midnight.'
-                                          : 'One message per day · everyone can see it.'));
-  const ta = el('textarea'); ta.maxLength = MAX; ta.rows = 2; ta.placeholder = 'Write your message…';
-  ta.value = CHAT_DRAFT !== null ? CHAT_DRAFT : (C.mine || '');
-  const row = el('div', 'chatrow'), cnt = el('span', 'cnt'), send = el('button', 'chatsend', C.mine ? 'Update' : 'Send');
-  send.type = 'button';
-  const upd = () => { cnt.textContent = ta.value.length + ' / ' + MAX; };
-  ta.oninput = () => { CHAT_DRAFT = ta.value; upd(); }; upd();
+  // messages: oldest at the top, newest at the bottom, with day labels
+  body.innerHTML = '';
+  if (!C.msgs.length) body.appendChild(el('div', 'cempty', 'No messages in the last 7 days. Say Hare Krishna! 🙏'));
+  let lastDay = null;
+  C.msgs.slice().reverse().forEach(m => {
+    const tm = (m.when.match(/\d{1,2}:\d{2}\s?[AP]M$/i) || [''])[0];
+    const day = m.when.slice(0, m.when.length - tm.length).replace(/,\s*$/, '').trim() || 'Today';
+    if (day !== lastDay) { body.appendChild(el('div', 'cday', day)); lastDay = day; }
+    const b = el('div', 'bub' + (m.me ? ' me' : ''));
+    if (!m.me) { const n = el('div', 'bn', m.name); n.style.color = nameColor(m.name); b.appendChild(n); }
+    b.appendChild(el('div', 'bt', m.text));
+    b.appendChild(el('div', 'bm', tm));
+    body.appendChild(b);
+  });
+  requestAnimationFrame(() => { body.scrollTop = body.scrollHeight; });
+  // bottom bar: typing box, or "already sent today" with Edit
+  bar.innerHTML = '';
+  if (C.mine && !CHAT_EDIT) {
+    bar.appendChild(el('div', 'cnote', '✓ You sent today\'s message. You can send again tomorrow.'));
+    const e = el('button', 'cedit', 'Edit'); e.type = 'button';
+    e.onclick = () => { CHAT_EDIT = true; CHAT_DRAFT = C.mine; fillChat(body, bar); };
+    bar.appendChild(e);
+    return;
+  }
+  const ta = el('textarea'); ta.maxLength = MAX; ta.rows = 1; ta.placeholder = C.mine ? 'Change today\'s message…' : 'Type a message…';
+  ta.value = CHAT_DRAFT !== null ? CHAT_DRAFT : '';
+  const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(110, ta.scrollHeight) + 'px'; };
+  ta.oninput = () => { CHAT_DRAFT = ta.value; grow(); };
+  const send = el('button', 'csend', '➤'); send.type = 'button'; send.setAttribute('aria-label', 'Send');
   send.onclick = () => {
     const t = ta.value.trim();
-    if (!t && !C.mine) { toast('Write something first'); return; }
-    if (t === (C.mine || '')) { toast('Nothing changed'); return; }
-    send.disabled = true; send.textContent = 'Sending…';
-    google.script.run.withSuccessHandler(c => { DATA.chat = c; CHAT_DRAFT = null; cacheData(); chime(); toast(t ? 'Message sent 🙏' : 'Message removed'); render(); })
-      .withFailureHandler(e => { const m = e.message || String(e); if (m.indexOf('LOGIN') >= 0) return fail(e);
-                                 send.disabled = false; send.textContent = C.mine ? 'Update' : 'Send'; toast('⚠ ' + m); })
+    if (!t && !C.mine) { ta.focus(); return; }
+    if (t === (C.mine || '')) { CHAT_EDIT = false; CHAT_DRAFT = null; fillChat(body, bar); return; }
+    send.disabled = true;
+    google.script.run.withSuccessHandler(c => { DATA.chat = c; CHAT_DRAFT = null; CHAT_EDIT = false; cacheData(); chime();
+                                                toast(t ? 'Message sent 🙏' : 'Message removed'); fillChat(body, bar); })
+      .withFailureHandler(e => { const m = e.message || String(e); if (m.indexOf('LOGIN') >= 0) { closeChat(); return fail(e); }
+                                 send.disabled = false; toast('⚠ ' + m); })
       .sendMessage(TOKEN, t);
   };
-  row.appendChild(cnt); row.appendChild(send);
-  box.appendChild(ta); box.appendChild(row); a.appendChild(box);
-  const list = el('div', 'chatlist');
-  if (!C.msgs.length) list.appendChild(el('div', 'msg', 'No messages in the last 7 days.'));
-  C.msgs.forEach(m => {
-    const d = el('div', 'cmsg' + (m.me ? ' me' : '')), h = el('div', 'ch');
-    h.appendChild(el('b', '', m.name)); h.appendChild(el('span', '', m.when));
-    d.appendChild(h); d.appendChild(el('div', 'ct', m.text)); list.appendChild(d);
-  });
-  a.appendChild(list);
+  bar.appendChild(ta); bar.appendChild(send);
+  setTimeout(grow, 0);
+  if (CHAT_EDIT) setTimeout(() => ta.focus(), 50);
 }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
 
 /* ---------- 🍛 meals ---------- */
 function renderMini(a) {   // "My balance" + "My meals" tiles at the top of the home screen; tap → Balance page
