@@ -230,6 +230,10 @@
   .cmsg .ch { display:flex; justify-content:space-between; gap:8px; font-size:13px; } .cmsg .ch b { color:#7a1a1f; }
   .cmsg .ch span { color:#9a7a5a; font-size:12px; white-space:nowrap; }
   .cmsg .ct { font-size:15px; margin-top:3px; overflow-wrap:anywhere; }
+  .absentnote { background:#fff3e0; border:1.5px solid #f0b46a; color:#7c2604; border-radius:14px; padding:10px 14px; margin:4px 0 10px; font-size:14px; }
+  .absentnote b { display:block; font-size:15px; margin-bottom:2px; }
+  .abshead { margin:22px 0 4px; color:#7a5a3a; font-size:17px; }
+  table.sum.abs tr.arow td { color:#8a7a6a; }
   .mindbtn { position:relative; display:flex; align-items:center; justify-content:center; width:100%; margin:22px 0 8px;
              padding:18px 58px; border:none; border-radius:999px; cursor:pointer; color:#fff;
              background:linear-gradient(90deg,#7c2604 0%,#a93a0a 50%,#cc5512 100%);
@@ -796,7 +800,7 @@ function renderChat(a) {
 }
 function closeChat(fromBack) {
   const m = document.getElementById('cmodal'); if (!m) return;
-  m.remove(); document.body.classList.remove('noscroll'); CHAT_EDIT = false; if (TAB === 'menu') render();
+  m.remove(); document.body.classList.remove('noscroll'); CHAT_EDIT = false; if (TAB === 'meals') render();
   if (!fromBack && history.state && history.state.chat) history.back();
 }
 window.addEventListener('popstate', () => closeChat(true));   // phone back button closes the chat
@@ -806,7 +810,7 @@ function openChat() {
   const p = el('div', 'cpanel');
   const h = el('div', 'chead');
   const x = el('button', '', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = () => closeChat();
-  const t = el('div'); t.appendChild(el('div', 'ct1', 'Messages')); t.appendChild(el('div', 'ct2', 'One message per day · everyone can see'));
+  const t = el('div'); t.appendChild(el('div', 'ct1', 'Messages')); t.appendChild(el('div', 'ct2', 'Everyone at Bhaktikutir can see these'));
   h.appendChild(t); h.appendChild(x);
   const body = el('div', 'cbody'), bar = el('div', 'cbar');
   p.appendChild(h); p.appendChild(body); p.appendChild(bar); m.appendChild(p);
@@ -832,34 +836,25 @@ function fillChat(body, bar) {
     body.appendChild(b);
   });
   requestAnimationFrame(() => { body.scrollTop = body.scrollHeight; });
-  // bottom bar: typing box, or "already sent today" with Edit
+  // bottom bar: typing box (no daily limit)
   bar.innerHTML = '';
-  if (C.mine && !CHAT_EDIT) {
-    bar.appendChild(el('div', 'cnote', '✓ You sent today\'s message. You can send again tomorrow.'));
-    const e = el('button', 'cedit', 'Edit'); e.type = 'button';
-    e.onclick = () => { CHAT_EDIT = true; CHAT_DRAFT = C.mine; fillChat(body, bar); };
-    bar.appendChild(e);
-    return;
-  }
-  const ta = el('textarea'); ta.maxLength = MAX; ta.rows = 1; ta.placeholder = C.mine ? 'Change today\'s message…' : 'What\'s on your mind?';
+  const ta = el('textarea'); ta.maxLength = MAX; ta.rows = 1; ta.placeholder = 'What\'s on your mind?';
   ta.value = CHAT_DRAFT !== null ? CHAT_DRAFT : '';
   const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(110, ta.scrollHeight) + 'px'; };
   ta.oninput = () => { CHAT_DRAFT = ta.value; grow(); };
   const send = el('button', 'csend', '➤'); send.type = 'button'; send.setAttribute('aria-label', 'Send');
   send.onclick = () => {
     const t = ta.value.trim();
-    if (!t && !C.mine) { ta.focus(); return; }
-    if (t === (C.mine || '')) { CHAT_EDIT = false; CHAT_DRAFT = null; fillChat(body, bar); return; }
+    if (!t) { ta.focus(); return; }
     send.disabled = true;
     google.script.run.withSuccessHandler(c => { DATA.chat = c; CHAT_DRAFT = null; CHAT_EDIT = false; cacheData(); markAllSeen(); chime();
-                                                toast(t ? 'Message sent 🙏' : 'Message removed'); fillChat(body, bar); })
+                                                toast('Message sent 🙏'); fillChat(body, bar); })
       .withFailureHandler(e => { const m = e.message || String(e); if (m.indexOf('LOGIN') >= 0) { closeChat(); return fail(e); }
                                  send.disabled = false; toast('⚠ ' + m); })
       .sendMessage(TOKEN, t);
   };
   bar.appendChild(ta); bar.appendChild(send);
   setTimeout(grow, 0);
-  if (CHAT_EDIT) setTimeout(() => ta.focus(), 50);
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
 
@@ -909,6 +904,12 @@ function renderMeals(a) {
   }
   a.appendChild(el('h2', '', '🍛 My meals'));
   a.appendChild(el('div', 'sub', 'Changes close at ' + DATA.deadline + ' the night before. Each tap is saved.'));
+  if (DATA.absent) {
+    const n = el('div', 'absentnote');
+    n.appendChild(el('b', '', 'You are marked absent'));
+    n.appendChild(el('div', '', 'Your meals stay OFF and are not counted. When you are back, ask the manager to set you Active.'));
+    a.appendChild(n);
+  }
   DATA.days.filter(x => x.tomorrow).forEach(d => a.appendChild(card(d, false)));
   const later = DATA.days.filter(x => !x.tomorrow);
   if (later.length) {
@@ -922,6 +923,7 @@ function renderMeals(a) {
     later.forEach(d => det.appendChild(card(d, true)));
     a.appendChild(det);
   }
+  renderChat(a);   // 💬 Messages, under Upcoming Meals
 }
 function card(day, upcoming) {
   const c = el('div', 'card' + (upcoming ? ' upcoming' : ''));
@@ -1019,11 +1021,12 @@ function renderSummary(a) {
   const t = el('table', 'sum');
   const hr = el('tr'); hr.appendChild(el('th', '', 'Name')); V.cols.forEach(c => hr.appendChild(el('th', '', c[0]))); t.appendChild(hr);
   const body = el('tbody'); t.appendChild(body);
+  const act = s.rows.filter(r => !r.absent), abs = s.rows.filter(r => r.absent);
   const fill = () => {
     body.innerHTML = '';
     const tot = {};
     V.cols.forEach(c => { tot[c[1]] = 0; });
-    s.rows.forEach(r => {
+    act.forEach(r => {
       V.cols.forEach(c => { if (typeof r[c[1]] === 'number') tot[c[1]] += r[c[1]]; });
       if (SEARCH && r.name.toLowerCase().indexOf(SEARCH.toLowerCase()) < 0) return;
       const tr = el('tr', 'row' + (r.name === DATA.name ? ' me' : ''));
@@ -1051,9 +1054,27 @@ function renderSummary(a) {
     V.cols.forEach(c => tr.appendChild(el('td', '', tk(tot[c[1]]))));
     body.appendChild(tr);
   };
-  q.oninput = () => { SEARCH = q.value.trim(); fill(); };
+  q.oninput = () => { SEARCH = q.value.trim(); fill(); fillAbs(); };
   fill();
   a.appendChild(t);
+  // 🚪 absent boarders (Active = No), below the others
+  const at = el('table', 'sum abs'), ab = el('tbody'); at.appendChild(ab);
+  const fillAbs = () => {
+    ab.innerHTML = '';
+    const hr2 = el('tr'); ['Name', 'Meals', 'Balance'].forEach(x => hr2.appendChild(el('th', '', x))); ab.appendChild(hr2);
+    abs.forEach(r => {
+      if (SEARCH && r.name.toLowerCase().indexOf(SEARCH.toLowerCase()) < 0) return;
+      const tr = el('tr', 'arow' + (r.name === DATA.name ? ' me' : ''));
+      tr.appendChild(el('td', '', r.name)); tr.appendChild(el('td', '', tk(r.meals)));
+      tr.appendChild(money(el('td', 'b'), r.balance));
+      ab.appendChild(tr);
+    });
+  };
+  if (abs.length) {
+    a.appendChild(el('h3', 'abshead', '🚪 Absent boarders (' + abs.length + ')'));
+    a.appendChild(el('div', 'sub', 'Active = No · meals are OFF and not counted. Their balance carries on.'));
+    fillAbs(); a.appendChild(at);
+  }
 }
 
 /* ---------- 💰 balance + history ---------- */
@@ -1142,7 +1163,6 @@ function renderMenu(a) {
     });
     a.appendChild(e);
   }
-  renderChat(a);   // "What's on your mind?" after the Ekadashi chart
 }
 
 /* ---------- start (shows the last data instantly, then refreshes) ---------- */
