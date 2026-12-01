@@ -240,6 +240,19 @@
   .duty .drow + .drow { border-top:1px dashed #ead9b0; }
   .duty .dl { flex:none; font-weight:bold; color:#7a1a1f; }
   .duty .dv { flex:1; min-width:0; color:#2b1a0a; overflow-wrap:anywhere; }
+  .eatbtn { display:flex; align-items:center; gap:12px; width:100%; margin:12px 0 0; padding:14px 16px; border:none; border-radius:16px;
+            cursor:pointer; text-align:left; color:#fff; font-size:16px; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,.15); }
+  .eatbtn.noon { background:linear-gradient(135deg,#e08a1e,#b85410); }
+  .eatbtn.night { background:linear-gradient(135deg,#3b3f8f,#232660); }
+  .eatbtn .ei { font-size:24px; flex:none; } .eatbtn .et { flex:1; line-height:1.35; }
+  .eatbtn .en { flex:none; background:rgba(255,255,255,.22); border-radius:12px; padding:3px 10px; font-size:15px; }
+  .eatbtn:active { transform:scale(.98); }
+  .elist .erow { display:flex; align-items:center; gap:10px; background:#fff; border-radius:12px; padding:10px 14px; margin-bottom:7px;
+                 box-shadow:0 1px 4px rgba(0,0,0,.07); font-size:16px; }
+  .elist .erow .no { flex:none; width:26px; color:#9a7a5a; font-size:13px; }
+  .elist .erow .nm { flex:1; } .elist .erow.me { background:#fff3d6; }
+  .elist .erow .gs { flex:none; background:#fde3c8; color:#7c2604; border-radius:10px; padding:2px 9px; font-size:13px; font-weight:bold; }
+  .elist .etot { text-align:center; font-weight:bold; color:#7c2604; margin:4px 0 12px; font-size:16px; }
   .absentnote { background:#fff3e0; border:1.5px solid #f0b46a; color:#7c2604; border-radius:14px; padding:10px 14px; margin:4px 0 10px; font-size:14px; }
   .absentnote b { display:block; font-size:15px; margin-bottom:2px; }
   .abshead { margin:22px 0 4px; color:#7a5a3a; font-size:17px; }
@@ -868,6 +881,51 @@ function fillChat(body, bar) {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
 
+/* ---------- 🍽 who eats noon / night on the Meal Entry day ---------- */
+const BN_DAYS = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+function eatTitle(which) {
+  const E = DATA.eaters; if (!E) return '';
+  const today = new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10);
+  const when = E.k === today ? 'আজকে' : 'আগামীকাল';
+  const dn = BN_DAYS[new Date(E.k + 'T12:00:00Z').getUTCDay()];
+  return when + ' ' + (which === 'noon' ? 'দুপুরে' : 'রাতে') + ' যারা প্রসাদ পাবেন (' + dn + ')';
+}
+function renderEaters(a) {
+  const E = DATA.eaters; if (!E) return;
+  [['noon', '☀️'], ['night', '🌙']].forEach(w => {
+    const list = E[w[0]] || [], total = list.reduce((t, x) => t + 1 + x[1], 0);
+    const b = el('button', 'eatbtn ' + w[0]); b.type = 'button';
+    b.appendChild(el('span', 'ei', w[1])); b.appendChild(el('span', 'et', eatTitle(w[0]))); b.appendChild(el('span', 'en', String(total)));
+    b.onclick = () => openEaters(w[0]);
+    a.appendChild(b);
+  });
+}
+function openEaters(which) {
+  closeChat();
+  const E = DATA.eaters || { noon: [], night: [] }, list = E[which] || [];
+  const m = el('div', 'cmodal'); m.id = 'cmodal';
+  const p = el('div', 'cpanel'), h = el('div', 'chead');
+  const t = el('div'); t.appendChild(el('div', 'ct1', eatTitle(which)));
+  const d = new Date(E.k + 'T12:00:00Z');
+  t.appendChild(el('div', 'ct2', d.getUTCDate() + ' ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][d.getUTCMonth()] + ' · from Meal Entry'));
+  const x = el('button', '', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = () => closeChat();
+  h.appendChild(t); h.appendChild(x);
+  const body = el('div', 'cbody elist');
+  const total = list.reduce((s, r) => s + 1 + r[1], 0), guests = list.reduce((s, r) => s + r[1], 0);
+  body.appendChild(el('div', 'etot', 'মোট ' + total + ' জন' + (guests ? ' (' + list.length + ' জন + ' + guests + ' অতিথি)' : '')));
+  if (!list.length) body.appendChild(el('div', 'msg', 'এখনো কেউ নেই।'));
+  list.forEach((r, i) => {
+    const row = el('div', 'erow' + (r[0] === DATA.name ? ' me' : ''));
+    row.appendChild(el('span', 'no', String(i + 1)));
+    row.appendChild(el('span', 'nm', r[0]));
+    if (r[1]) row.appendChild(el('span', 'gs', '+' + r[1] + ' অতিথি'));
+    body.appendChild(row);
+  });
+  p.appendChild(h); p.appendChild(body); m.appendChild(p);
+  document.body.appendChild(m); document.body.classList.add('noscroll');
+  try { history.pushState({ chat: 1 }, ''); } catch (e) {}
+}
+
 /* ---------- 🍛 meals ---------- */
 /* ---------- 📋 today's duties (edit the names here) ---------- */
 const DUTIES = [
@@ -950,6 +1008,7 @@ function renderMeals(a) {
     later.forEach(d => det.appendChild(card(d, true)));
     a.appendChild(det);
   }
+  renderEaters(a); // 🍽 who eats at noon / night
   renderChat(a);   // 💬 Messages, under Upcoming Meals
 }
 function card(day, upcoming) {
