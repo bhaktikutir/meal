@@ -1018,7 +1018,7 @@ function renderSummary(a) {
   a.appendChild(seg);
   const VIEWS = {
     dep: { note: 'Previous balance + Deposit this month = Net deposit', cols: [['Previous', 'prev'], ['This month', 'deposit'], ['Net', 'net']] },
-    meal: { note: 'Net − (meals × rate + Prabhu charge) = Balance' + (s.rate !== '' && s.rate != null ? ' · Meal rate Tk ' + tk(s.rate) : ''),
+    meal: { note: (s.rows.some(r => Number(r.prabhu)) ? 'Net − (meals × rate + Prabhu charge) = Balance' : 'Net − meals × rate = Balance') + (s.rate !== '' && s.rate != null ? ' · Meal rate Tk ' + tk(s.rate) : ''),
             cols: [['Meals', 'meals'], ['Charge', 'total'], ['Balance', 'balance']] },
   };
   const V = VIEWS[SUMVIEW];
@@ -1050,7 +1050,7 @@ function renderSummary(a) {
       td.appendChild(line('+ Deposit this month', r.deposit));
       td.appendChild(line('= Net deposit', r.net, 'sep'));
       td.appendChild(line('− Meal charge (' + tk(r.meals) + ' × Tk ' + tk(r.rate) + ')', r.mealCharge));
-      td.appendChild(line('− Prabhu charge', r.prabhu));
+      if (Number(r.prabhu)) td.appendChild(line('− Prabhu charge', r.prabhu));   // hidden when the Prabhu charge is 0%
       td.appendChild(line('= Balance', r.balance, 'sep grand'));
       det.appendChild(td);
       tr.onclick = () => { det.style.display = det.style.display === 'none' ? '' : 'none'; tr.classList.toggle('open'); };
@@ -1098,7 +1098,7 @@ function renderBalance(a) {
     a.appendChild(box);
     const t = el('table');
     [['Previous balance', b.prev], ['Deposit this month', b.deposit], ['Net deposit', b.net], ['Meals', b.meals],
-     ['Meal rate (Tk)', b.rate], ['Meal charge', b.mealCharge], ['Prabhu charge', b.prabhu], ['Total charge', b.total]]
+     ['Meal rate (Tk)', b.rate], ['Meal charge', b.mealCharge]].concat(Number(b.prabhu) ? [['Prabhu charge', b.prabhu], ['Total charge', b.total]] : [])
       .forEach(x => { const tr = el('tr'); tr.appendChild(el('td', '', x[0])); tr.appendChild(money(el('td'), x[1])); t.appendChild(tr); });
     const tr = el('tr', 'total'); tr.appendChild(el('td', '', 'Balance')); tr.appendChild(el('td', '', tk(b.balance))); t.appendChild(tr);
     a.appendChild(t);
