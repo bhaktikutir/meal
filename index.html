@@ -253,6 +253,14 @@
   .elist .erow .nm { flex:1; } .elist .erow.me { background:#fff3d6; }
   .elist .erow .gs { flex:none; background:#fde3c8; color:#7c2604; border-radius:10px; padding:2px 9px; font-size:13px; font-weight:bold; }
   .elist .etot { text-align:center; font-weight:bold; color:#7c2604; margin:4px 0 12px; font-size:16px; }
+  .nbanner { position:fixed; left:50%; top:10px; z-index:90; width:calc(100% - 24px); max-width:520px; transform:translate(-50%,-140%);
+             display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:16px; cursor:pointer;
+             background:#fff; border:2px solid #e0a82e; box-shadow:0 10px 28px rgba(0,0,0,.25); transition:transform .35s cubic-bezier(.34,1.4,.64,1); }
+  .nbanner.show { transform:translate(-50%,0); }
+  .nbanner .ni { font-size:26px; flex:none; }
+  .nbanner .nt { flex:1; min-width:0; } .nbanner .nt b { display:block; color:#7c2604; font-size:14px; }
+  .nbanner .nt span { display:block; color:#2b1a0a; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .nbanner .nx { flex:none; color:#9a7a5a; font-size:18px; padding:0 4px; }
   .absentnote { background:#fff3e0; border:1.5px solid #f0b46a; color:#7c2604; border-radius:14px; padding:10px 14px; margin:4px 0 10px; font-size:14px; }
   .absentnote b { display:block; font-size:15px; margin-bottom:2px; }
   .abshead { margin:22px 0 4px; color:#7a5a3a; font-size:17px; }
@@ -710,7 +718,7 @@ function showLogin(errText) {
     google.script.run
       .withSuccessHandler(r => {
         TOKEN = r.token; ls('bk_token', r.token); LAST_MARK = 0; markActive(); toast('Hare Krishna, ' + r.name + ' 🙏'); chime();
-        if (r.data) { hkStop(); DATA = r.data; cacheData(); TAB = 'meals'; render(); } else load();   // data comes with the login
+        if (r.data) { hkStop(); DATA = r.data; cacheData(); TAB = 'meals'; render(); startPulse(); } else load();   // data comes with the login
       })
       .withFailureHandler(e => { hkStop(); btn.disabled = false; err.textContent = e.message || e; })
       .login(sel.value, pin.value);
@@ -723,7 +731,7 @@ function markActive() { const n = Date.now(); if (n - LAST_MARK > 30000) { LAST_
 function idleTooLong() { const t = Number(ls('bk_last') || 0); return TOKEN && t && Date.now() - t > IDLE_MS; }
 function autoLogout() {
   if (!idleTooLong()) return false;
-  closeChat(); stopKirtan();
+  closeChat(); stopKirtan(); clearInterval(PULSE_T); PULSE_T = null;
   if (TOKEN) google.script.run.logout(TOKEN);
   TOKEN = null; DATA = null; ls('bk_token', null); ls('bk_cache', null); ls('bk_last', null);
   showLogin('You were logged out after 1 hour. Please log in again.');
@@ -733,6 +741,7 @@ function autoLogout() {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') autoLogout(); });
 setInterval(autoLogout, 60000);
 function logout() {
+  clearInterval(PULSE_T); PULSE_T = null;
   closeChat();
   if (!confirm('Log out from this phone?')) return;
   if (TOKEN) google.script.run.logout(TOKEN);
@@ -742,7 +751,8 @@ function logout() {
 /* ---------- data ---------- */
 function load(quiet, announce) {
   if (!quiet && !DATA) { app().innerHTML = ''; hkStart(); }
-  google.script.run.withSuccessHandler(d => { hkStop(); DATA = d; LAST_LOAD = Date.now(); cacheData(); render(); if (announce) toast('Updated ✓'); })
+  google.script.run.withSuccessHandler(d => { hkStop(); DATA = d; LAST_LOAD = Date.now(); cacheData(); render(); if (announce) toast('Updated ✓');
+                                              if (!PULSE_T) startPulse(); else setTimeout(pulseNow, 800); })
     .withFailureHandler(fail).getData(TOKEN);
 }
 // No refresh button: the page updates itself when it is opened again (phone unlocked, tab or app switched back)
@@ -881,6 +891,62 @@ function fillChat(body, bar) {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
 
+/* ---------- 🔔 new messages / notices while the website is open: banner + chime ---------- */
+const PULSE_MS = 90 * 1000;
+let PULSE_T = null, BANNER_T = null;
+function notiKey() { return 'bk_noti_' + (DATA && DATA.name || ''); }
+function itemKeys(p) {
+  return (p.chat && p.chat.msgs || []).filter(m => !m.me).map(m => 'm|' + m.name + '|' + m.text)
+    .concat((p.notices || []).map(n => 'n|' + n.text));
+}
+function knownSet() { try { return JSON.parse(ls(notiKey()) || 'null'); } catch (e) { return null; } }
+function remember(keys) { ls(notiKey(), JSON.stringify(keys.slice(-400))); }
+function primeNoti() {   // what is already there when the page loads never rings
+  if (!DATA) return;
+  const k = itemKeys({ chat: DATA.chat, notices: DATA.notices || [] }), old = knownSet();
+  remember(old ? old.concat(k.filter(x => old.indexOf(x) < 0)) : k);
+}
+function showBanner(icon, title, text, onTap) {
+  let b = document.getElementById('nbanner');
+  if (!b) { b = el('div', 'nbanner'); b.id = 'nbanner'; document.body.appendChild(b); }
+  b.innerHTML = '';
+  b.appendChild(el('span', 'ni', icon));
+  const t = el('div', 'nt'); t.appendChild(el('b', '', title)); t.appendChild(el('span', '', text)); b.appendChild(t);
+  const x = el('span', 'nx', '✕'); b.appendChild(x);
+  b.onclick = e => { b.classList.remove('show'); if (e.target !== x && onTap) onTap(); };
+  requestAnimationFrame(() => b.classList.add('show'));
+  clearTimeout(BANNER_T); BANNER_T = setTimeout(() => b.classList.remove('show'), 7000);
+}
+function pulseNow() {
+  if (!TOKEN || !DATA || document.hidden || (typeof idleTooLong === 'function' && idleTooLong())) return;
+  google.script.run.withSuccessHandler(p => {
+    if (!p || !DATA) return;
+    const known = knownSet() || [], keys = itemKeys(p), fresh = keys.filter(k => known.indexOf(k) < 0);
+    DATA.chat = Object.assign(DATA.chat || {}, { msgs: p.chat.msgs });
+    const noticesChanged = JSON.stringify((DATA.notices || []).map(n => n.text)) !== JSON.stringify(p.notices.map(n => n.text));
+    DATA.notices = p.notices;
+    cacheData();
+    if (fresh.length) {
+      remember(known.concat(fresh));
+      const nNew = fresh.filter(k => k[0] === 'n'), mNew = fresh.filter(k => k[0] === 'm');
+      if (nNew.length) {
+        const n = p.notices.find(x => 'n|' + x.text === nNew[0]);
+        showBanner('📢', nNew.length > 1 ? nNew.length + ' new notices' : 'New notice', n ? n.text : '', () => { TAB = 'meals'; render(); window.scrollTo(0, 0); });
+      } else {
+        const m = p.chat.msgs.find(x => !x.me && 'm|' + x.name + '|' + x.text === mNew[0]);
+        showBanner('💬', mNew.length > 1 ? mNew.length + ' new messages' : (m ? m.name : 'New message'), m ? m.text : '', () => openChat());
+      }
+      chime();
+    }
+    // refresh what is on screen without disturbing the user
+    if (!document.getElementById('cmodal') && (fresh.length || noticesChanged) && TAB === 'meals') {
+      const y = window.scrollY; render(); window.scrollTo(0, y);
+    }
+  }).withFailureHandler(e => { if (String(e && e.message || e).indexOf('LOGIN') >= 0) fail(e); }).pulse(TOKEN);
+}
+function startPulse() { clearInterval(PULSE_T); primeNoti(); PULSE_T = setInterval(pulseNow, PULSE_MS); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && TOKEN && DATA) setTimeout(pulseNow, 1500); });
+
 /* ---------- 🍽 who eats noon / night on the Meal Entry day ---------- */
 const BN_DAYS = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
 function eatTitle(which) {
@@ -988,7 +1054,7 @@ function renderMeals(a) {
     box.appendChild(t); a.appendChild(box);
   }
   a.appendChild(el('h2', '', '🍛 My meals'));
-  a.appendChild(el('div', 'sub', 'Noon closes at ' + DATA.deadline + ' the night before · Night closes at ' + (DATA.nightDeadline || '2:00 PM') + ' the same day. Each tap is saved.'));
+  a.appendChild(el('div', 'sub', 'Same day: Noon closes at ' + DATA.deadline + ' · Night closes at ' + (DATA.nightDeadline || '5:00 PM') + '. Each tap is saved.'));
   if (DATA.absent) {
     const n = el('div', 'absentnote');
     n.appendChild(el('b', '', 'You are marked absent'));
@@ -996,6 +1062,7 @@ function renderMeals(a) {
     a.appendChild(n);
   }
   DATA.days.filter(x => x.tomorrow).forEach(d => a.appendChild(card(d, false)));
+  if (!DATA.days.some(x => x.tomorrow)) a.appendChild(el('div', 'msg', '🔒 Today\'s meals are locked. Tomorrow\'s meals open here in a few minutes.'));
   const later = DATA.days.filter(x => !x.tomorrow);
   if (later.length) {
     const det = el('details'); det.open = UP_OPEN;
@@ -1045,7 +1112,7 @@ function mealBox(day, which, title) {
   minus.disabled = shut || !v[0] || v[1] <= 0;
   plus.disabled = shut || !v[0] || v[1] >= 9;
   if (shut) box.appendChild(el('div', 'shutnote', 'Locked'));
-  else if (which === 'night' && day.isToday) box.appendChild(el('div', 'shutnote open', 'Open until ' + (DATA.nightDeadline || '2:00 PM')));
+  else if (day.isToday) box.appendChild(el('div', 'shutnote open', 'Open until ' + (which === 'noon' ? DATA.deadline : (DATA.nightDeadline || '5:00 PM'))));
   minus.onclick = () => { v[1]--; save(day); };
   plus.onclick = () => { v[1]++; save(day); };
   g.appendChild(minus); g.appendChild(el('span', 'n', String(v[1]))); g.appendChild(plus);
@@ -1216,7 +1283,7 @@ function renderMenu(a) {
     const mm = [];
     if (td.menu && td.menu[0]) mm.push('☀ ' + td.menu[0]);
     if (td.menu && td.menu[1]) mm.push('🌙 ' + td.menu[1]);
-    a.appendChild(el('div', 'sub', (td.nightOpen ? '🔒 Noon final · Night live until ' + (DATA.nightDeadline || '2:00 PM') : '🔒 Final (locked)') + (mm.length ? ' · ' + mm.join(' · ') : '')));
+    a.appendChild(el('div', 'sub', (td.noonOpen ? 'Live - noon until ' + DATA.deadline + ', night until ' + (DATA.nightDeadline || '5:00 PM') : td.nightOpen ? '🔒 Noon final · Night live until ' + (DATA.nightDeadline || '5:00 PM') : '🔒 Final (locked)') + (mm.length ? ' · ' + mm.join(' · ') : '')));
   }
   const tmr = DATA.days.find(x => x.isTomorrow);
   if (tmr) {
@@ -1225,7 +1292,7 @@ function renderMenu(a) {
     const k1 = el('div', 'k1', '☀ Noon'); k1.appendChild(el('b', '', String(tmr.totals[0])));
     const k2 = el('div', 'k2', '🌙 Night'); k2.appendChild(el('b', '', String(tmr.totals[1])));
     k.appendChild(k1); k.appendChild(k2); a.appendChild(k);
-    a.appendChild(el('div', 'sub', 'Live - noon can change until ' + DATA.deadline + ' tonight, night until ' + (DATA.nightDeadline || '2:00 PM') + ' tomorrow.'));
+    a.appendChild(el('div', 'sub', 'Live - tomorrow noon can change until ' + DATA.deadline + ', night until ' + (DATA.nightDeadline || '5:00 PM') + '.'));
   }
   a.appendChild(el('h2', '', '📋 Weekly menu'));
   const t = el('table');
