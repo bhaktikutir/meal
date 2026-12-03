@@ -1059,6 +1059,8 @@ function renderDuties(a) {
 const SHOW_TOP_POSITIVE_NAME = true;
 const SHOW_TOP_NEGATIVE_NAME = true;
 const TOP_NEGATIVE_COUNT = 3;          // how many negative balances to list
+// Hide only some names (exactly as written in the Boarders sheet). Their amount still shows, without the name.
+const HIDE_TOP_NAMES = ['Uttam chouhan'];
 function renderTopBal(a) {
   const rows = ((DATA.summary || {}).rows || []).filter(r => !r.absent && typeof r.balance === 'number');
   if (!rows.length) return;
@@ -1069,7 +1071,7 @@ function renderTopBal(a) {
     const d = el('div', 'tb');
     d.appendChild(el('span', 'tl', label));
     d.appendChild(el('b', cls, r ? 'Tk ' + tk(r.balance) : '—'));
-    if (showName) d.appendChild(el('span', 'tn', r ? r.name : ''));
+    if (showName && !(r && HIDE_TOP_NAMES.indexOf(r.name) >= 0)) d.appendChild(el('span', 'tn', r ? r.name : ''));
     box.appendChild(d);
   };
   line('⬆ Top positive balance', hi.balance > 0 ? hi : null, 'pos', SHOW_TOP_POSITIVE_NAME);
