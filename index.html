@@ -1055,7 +1055,7 @@ function renderDuties(a) {
 // 🏆 top positive / negative balance (active boarders, this month's Summary)
 // Show the names? true = show, false = hide (only the amount is shown)
 const SHOW_TOP_POSITIVE_NAME = true;
-const SHOW_TOP_NEGATIVE_NAME = true;
+const SHOW_TOP_NEGATIVE_NAME = false;
 function renderTopBal(a) {
   const rows = ((DATA.summary || {}).rows || []).filter(r => !r.absent && typeof r.balance === 'number');
   if (!rows.length) return;
