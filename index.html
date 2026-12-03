@@ -267,7 +267,9 @@
   table.bazar tr.past td { color:#b0a090; }
   .topbal { background:#fff; border:1px solid #ead9b0; border-radius:14px; padding:6px 14px; margin:0 0 12px; cursor:pointer; font-size:13.5px; }
   .topbal .tb { display:flex; align-items:baseline; gap:8px; padding:4px 0; }
-  .topbal .tb + .tb { border-top:1px dashed #f0e3c4; }
+  .topbal .tb:first-child { border-bottom:1px dashed #f0e3c4; padding-bottom:6px; }
+  .topbal .tbh { color:#7a5a3a; padding:6px 0 1px; }
+  .topbal .tbh ~ .tb { padding:2px 0 2px 16px; }
   .topbal .tl { flex:1; color:#7a5a3a; } .topbal b { flex:none; font-size:15px; }
   .topbal .tn { flex:none; max-width:42%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#2b1a0a; font-weight:bold; }
   .absentnote { background:#fff3e0; border:1.5px solid #f0b46a; color:#7c2604; border-radius:14px; padding:10px 14px; margin:4px 0 10px; font-size:14px; }
@@ -1052,15 +1054,16 @@ function renderDuties(a) {
   });
   a.appendChild(box);
 }
-// 🏆 top positive / negative balance (active boarders, this month's Summary)
-// Show the names? true = show, false = hide (only the amount is shown)
+// 🏆 top positive balance + top 3 negative balances (active boarders, this month's Summary)
+// Show the names? true = show, false = hide (only the amounts are shown)
 const SHOW_TOP_POSITIVE_NAME = true;
-const SHOW_TOP_NEGATIVE_NAME = false;
+const SHOW_TOP_NEGATIVE_NAME = true;
+const TOP_NEGATIVE_COUNT = 3;          // how many negative balances to list
 function renderTopBal(a) {
   const rows = ((DATA.summary || {}).rows || []).filter(r => !r.absent && typeof r.balance === 'number');
   if (!rows.length) return;
   const hi = rows.reduce((m, r) => r.balance > m.balance ? r : m, rows[0]);
-  const lo = rows.reduce((m, r) => r.balance < m.balance ? r : m, rows[0]);
+  const neg = rows.filter(r => r.balance < 0).sort((x, y) => x.balance - y.balance).slice(0, TOP_NEGATIVE_COUNT);
   const box = el('div', 'topbal');
   const line = (label, r, cls, showName) => {
     const d = el('div', 'tb');
@@ -1070,7 +1073,11 @@ function renderTopBal(a) {
     box.appendChild(d);
   };
   line('⬆ Top positive balance', hi.balance > 0 ? hi : null, 'pos', SHOW_TOP_POSITIVE_NAME);
-  line('⬇ Top negative balance', lo.balance < 0 ? lo : null, 'neg', SHOW_TOP_NEGATIVE_NAME);
+  if (!neg.length) line('⬇ Top negative balance', null, 'neg', SHOW_TOP_NEGATIVE_NAME);
+  else {
+    box.appendChild(el('div', 'tbh', '⬇ Top negative balance' + (neg.length > 1 ? 's' : '')));
+    neg.forEach((r, i) => line((i + 1) + '.', r, 'neg', SHOW_TOP_NEGATIVE_NAME));
+  }
   box.onclick = () => { TAB = 'summary'; render(); window.scrollTo(0, 0); };
   a.appendChild(box);
 }
