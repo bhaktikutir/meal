@@ -234,12 +234,13 @@
   .meal .shutnote { font-size:11.5px; color:#9a7a5a; margin-top:6px; }
   .meal .shutnote.open { color:#2e7d32; font-weight:bold; }
   .tag.today { background:#ffd966; color:#7c2604; }
-  .duty { background:#fff; border:2px solid #c9a24a; border-radius:16px; padding:10px 16px; margin:0 0 14px;
-          box-shadow:0 2px 10px rgba(120,60,20,.08); }
-  .duty .drow { display:flex; align-items:baseline; gap:8px; padding:7px 0; font-size:16px; }
+  .duty { background:#fff; border:1.5px solid #c9a24a; border-radius:12px; padding:3px 12px; margin:0 0 12px;
+          box-shadow:0 1px 6px rgba(120,60,20,.06); }
+  .duty .drow { display:flex; align-items:baseline; gap:6px; padding:4px 0; font-size:13.5px; line-height:1.35; }
   .duty .drow + .drow { border-top:1px dashed #ead9b0; }
   .duty .dl { flex:none; font-weight:bold; color:#7a1a1f; }
-  .duty .dv { flex:1; min-width:0; color:#2b1a0a; overflow-wrap:anywhere; }
+  .duty .dv { flex:1; min-width:0; color:#2b1a0a; font-size:13.5px; overflow-wrap:anywhere; }
+  .duty .dv b { font-weight:bold; }
   .eatbtn { display:flex; align-items:center; gap:12px; width:100%; margin:12px 0 0; padding:14px 16px; border:none; border-radius:16px;
             cursor:pointer; text-align:left; color:#fff; font-size:16px; font-weight:bold; box-shadow:0 4px 12px rgba(0,0,0,.15); }
   .eatbtn.noon { background:linear-gradient(135deg,#e08a1e,#b85410); }
@@ -261,6 +262,9 @@
   .nbanner .nt { flex:1; min-width:0; } .nbanner .nt b { display:block; color:#7c2604; font-size:14px; }
   .nbanner .nt span { display:block; color:#2b1a0a; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .nbanner .nx { flex:none; color:#9a7a5a; font-size:18px; padding:0 4px; }
+  table.bazar tr.today td { background:#fff3d6; font-weight:bold; }
+  table.bazar tr.next td { background:#fffaf0; }
+  table.bazar tr.past td { color:#b0a090; }
   .topbal { background:#fff; border:1px solid #ead9b0; border-radius:14px; padding:6px 14px; margin:0 0 12px; cursor:pointer; font-size:13.5px; }
   .topbal .tb { display:flex; align-items:baseline; gap:8px; padding:4px 0; }
   .topbal .tb + .tb { border-top:1px dashed #f0e3c4; }
@@ -1013,13 +1017,30 @@ const DUTIES = [
 ];
 const BN_MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
 function bnNum(n) { return String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]); }
+function bnDate(k) { const d = new Date(k + 'T12:00:00Z'); return bnNum(d.getUTCDate()) + ' ' + BN_MONTHS[d.getUTCMonth()] + ', ' + BN_DAYS[d.getUTCDay()]; }
+function todayKeyBD() { return new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10); }
 function bazarRow() {
-  const today = new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10);
-  if (BAZAR[today]) return ['আজকের বাজার:', BAZAR[today]];
+  const today = todayKeyBD();
+  if (BAZAR[today]) return ['আজকের বাজার:', BAZAR[today] + ' – (' + bnDate(today) + ')'];
   const next = Object.keys(BAZAR).sort().find(k => k > today);
   if (!next) return ['নেক্সট বাজার:', ''];
-  const d = new Date(next + 'T12:00:00Z');
-  return ['নেক্সট বাজার:', BAZAR[next] + ' — ' + bnNum(d.getUTCDate()) + ' ' + BN_MONTHS[d.getUTCMonth()] + ' (' + BN_DAYS[d.getUTCDay()] + ')'];
+  return ['নেক্সট বাজার:', BAZAR[next] + ' – (' + bnDate(next) + ')'];
+}
+function renderBazarList(a) {   // full rota on the Menu page
+  const keys = Object.keys(BAZAR).sort(); if (!keys.length) return;
+  const today = todayKeyBD(), nextK = keys.find(k => k >= today);
+  a.appendChild(el('h2', '', '🛒 বাজার সেবা - ' + BN_MONTHS[new Date(keys[0] + 'T12:00:00Z').getUTCMonth()]));
+  const t = el('table', 'bazar');
+  const hr = el('tr'); ['তারিখ', 'বার', 'নাম'].forEach(x => hr.appendChild(el('th', '', x))); t.appendChild(hr);
+  keys.forEach(k => {
+    const d = new Date(k + 'T12:00:00Z');
+    const tr = el('tr', k === today ? 'today' : k < today ? 'past' : k === nextK ? 'next' : '');
+    tr.appendChild(el('td', 'nowrap', bnNum(d.getUTCDate()) + ' ' + BN_MONTHS[d.getUTCMonth()]));
+    tr.appendChild(el('td', 'nowrap', BN_DAYS[d.getUTCDay()]));
+    tr.appendChild(el('td', '', BAZAR[k] + (k === today ? '  ⭐ আজ' : '')));
+    t.appendChild(tr);
+  });
+  a.appendChild(t);
 }
 function renderDuties(a) {
   const box = el('div', 'duty');
@@ -1032,21 +1053,24 @@ function renderDuties(a) {
   a.appendChild(box);
 }
 // 🏆 top positive / negative balance (active boarders, this month's Summary)
+// Show the names? true = show, false = hide (only the amount is shown)
+const SHOW_TOP_POSITIVE_NAME = true;
+const SHOW_TOP_NEGATIVE_NAME = true;
 function renderTopBal(a) {
   const rows = ((DATA.summary || {}).rows || []).filter(r => !r.absent && typeof r.balance === 'number');
   if (!rows.length) return;
   const hi = rows.reduce((m, r) => r.balance > m.balance ? r : m, rows[0]);
   const lo = rows.reduce((m, r) => r.balance < m.balance ? r : m, rows[0]);
   const box = el('div', 'topbal');
-  const line = (label, r, cls) => {
+  const line = (label, r, cls, showName) => {
     const d = el('div', 'tb');
     d.appendChild(el('span', 'tl', label));
     d.appendChild(el('b', cls, r ? 'Tk ' + tk(r.balance) : '—'));
-    d.appendChild(el('span', 'tn', r ? r.name : ''));
+    if (showName) d.appendChild(el('span', 'tn', r ? r.name : ''));
     box.appendChild(d);
   };
-  line('⬆ Top positive balance', hi.balance > 0 ? hi : null, 'pos');
-  line('⬇ Top negative balance', lo.balance < 0 ? lo : null, 'neg');
+  line('⬆ Top positive balance', hi.balance > 0 ? hi : null, 'pos', SHOW_TOP_POSITIVE_NAME);
+  line('⬇ Top negative balance', lo.balance < 0 ? lo : null, 'neg', SHOW_TOP_NEGATIVE_NAME);
   box.onclick = () => { TAB = 'summary'; render(); window.scrollTo(0, 0); };
   a.appendChild(box);
 }
@@ -1336,6 +1360,7 @@ function renderMenu(a) {
     k.appendChild(k1); k.appendChild(k2); a.appendChild(k);
     a.appendChild(el('div', 'sub', 'Live - tomorrow noon can change until ' + DATA.deadline + ', night until ' + (DATA.nightDeadline || '5:00 PM') + '.'));
   }
+  renderBazarList(a);
   a.appendChild(el('h2', '', '📋 Weekly menu'));
   const t = el('table');
   const hr = el('tr'); ['Day', '☀ Noon', '🌙 Night'].forEach(x => hr.appendChild(el('th', '', x))); t.appendChild(hr);
