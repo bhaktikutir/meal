@@ -1013,9 +1013,13 @@ const BAZAR = {
   '2026-12-24': 'সেতু',        '2026-12-26': 'ধনেশ',      '2026-12-28': 'সাগর',
   '2026-12-31': 'ওম / তনু',
 };
+// 🍽 বাসন মাজার লিস্ট - one name per weekday (Sunday first, as JavaScript counts days)
+const BASON = ['তন্ময় প্রভু', 'নিলয় প্রভু', 'সাগর প্রভু', 'তন্ময় প্রভু', 'নিলয় প্রভু', 'তনু প্রভু', 'পলাশ প্রভু'];
+//              রবি          সোম          মঙ্গল         বুধ           বৃহস্পতি      শুক্র         শনি
+function basonToday() { return BASON[new Date(Date.now() + 6 * 3600000).getUTCDay()] || ''; }
 const DUTIES = [
   ['আজকের অর্চন:', ''],
-  ['আজকের বাসন পরিষ্কার:', ''],
+  ['আজকের বাসন পরিষ্কার:', '__BASON__'],
 ];
 const BN_MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
 function bnNum(n) { return String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]); }
@@ -1046,7 +1050,7 @@ function renderBazarList(a) {   // full rota on the Menu page
 }
 function renderDuties(a) {
   const box = el('div', 'duty');
-  [bazarRow()].concat(DUTIES).forEach(d => {
+  [bazarRow()].concat(DUTIES.map(d => d[1] === '__BASON__' ? [d[0], basonToday()] : d)).forEach(d => {
     const r = el('div', 'drow');
     r.appendChild(el('span', 'dl', d[0]));
     r.appendChild(el('span', 'dv', d[1]));
