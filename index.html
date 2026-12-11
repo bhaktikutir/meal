@@ -378,6 +378,19 @@
   .ihelp h3 { margin:0 0 4px; color:var(--maroon); font-size:18px; } .ihelp .sub { color:#6a5040; font-size:13px; margin-bottom:10px; }
   .ihelp ol { margin:0; padding-left:22px; font-size:15.5px; line-height:1.55; color:#2b1a0a; } .ihelp li { margin:6px 0; }
   .ihelp .k { display:inline-block; background:#fff; border:1px solid #d9c3a0; border-radius:7px; padding:0 7px; font-weight:700; }
+  /* ---- "App has launched" full-screen notice ---- */
+  .launch { position:fixed; inset:0; z-index:300; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px;
+            background:radial-gradient(circle at 50% 38%,#a8322a 0%,#7b1e1e 45%,#3d0b0e 100%); color:#fff; transition:opacity .6s; }
+  .launch.bye { opacity:0; pointer-events:none; }
+  .launch img { width:150px; height:150px; border-radius:50%; box-shadow:0 0 0 5px var(--gold2),0 0 50px rgba(255,217,102,.55); animation:lpop .9s cubic-bezier(.2,1.4,.4,1) both; }
+  .launch h2 { margin:26px 0 6px; font-size:clamp(22px,7.6vw,34px); white-space:nowrap; color:var(--gold); letter-spacing:.5px; animation:lup .8s .35s both; }
+  .launch .bn { font-size:21px; font-weight:700; animation:lup .8s .55s both; }
+  .launch .s { margin-top:12px; font-size:15px; opacity:.85; animation:lup .8s .75s both; }
+  .launch .tap { position:absolute; bottom:calc(26px + env(safe-area-inset-bottom)); left:0; right:0; font-size:13px; opacity:.6; }
+  .launch .cf { position:absolute; top:-20px; font-size:22px; animation:lfall linear forwards; }
+  @keyframes lpop { from { transform:scale(.3) rotate(-20deg); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes lup { from { transform:translateY(18px); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes lfall { to { transform:translateY(110vh) rotate(540deg); } }
   .ihelp .ok { display:block; width:100%; margin-top:16px; background:var(--maroon); color:#fff; border:0; border-radius:24px; padding:12px; font-size:16px; font-weight:700; }
 </style>
 <script>function photoCheck() { const p = document.getElementById('photos'); if (p && !p.querySelector('img')) p.remove(); }</script>
@@ -760,8 +773,8 @@ function showLogin(errText) {
       .login(sel.value, pin.value);
   };
 }
-/* ---------- auto logout after 1 hour without use ---------- */
-const IDLE_MS = 60 * 60 * 1000;
+/* ---------- auto logout after 24 hours without use (app and website) ---------- */
+const IDLE_MS = 24 * 60 * 60 * 1000;
 let LAST_MARK = 0;
 function markActive() { const n = Date.now(); if (n - LAST_MARK > 30000) { LAST_MARK = n; ls('bk_last', String(n)); } }
 function idleTooLong() { const t = Number(ls('bk_last') || 0); return TOKEN && t && Date.now() - t > IDLE_MS; }
@@ -770,7 +783,7 @@ function autoLogout() {
   closeChat(); stopKirtan(); clearInterval(PULSE_T); PULSE_T = null;
   if (TOKEN) google.script.run.logout(TOKEN);
   TOKEN = null; DATA = null; ls('bk_token', null); ls('bk_cache', null); ls('bk_last', null);
-  showLogin('You were logged out after 1 hour. Please log in again.');
+  showLogin('You were logged out after 24 hours. Please log in again.');
   return true;
 }
 ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { if (TOKEN) markActive(); }, { passive: true }));
@@ -1509,6 +1522,7 @@ else if (TOKEN) {
   function show() {
     if (standalone() || bar) return;
     if (Number(store('bk_inst_later') || 0) > Date.now()) return;
+    if (document.querySelector('.launch')) return setTimeout(show, 1500);   // wait for the launch notice
     const hk = document.getElementById('hk');
     if (hk && !hk.hidden) return setTimeout(show, 1500);     // wait for the loading screen to finish
     bar = document.createElement('div'); bar.className = 'ibar';
@@ -1519,6 +1533,25 @@ else if (TOKEN) {
   }
   window.showInstall = () => { store('bk_inst_later', '0'); show(); };
   window.addEventListener('load', () => setTimeout(show, 3500));
+
+  /* ---- "App has launched" notice: shows for a few seconds every time the site opens, only on these days ---- */
+  const LAUNCH_FROM = '2026-12-12', LAUNCH_UNTIL = '2026-12-13';   // first and last day (Bangladesh time)
+  const LAUNCH_SECONDS = 4;
+  const today = new Date(Date.now() + 6 * 3600e3).toISOString().slice(0, 10);
+  if (today >= LAUNCH_FROM && today <= LAUNCH_UNTIL) {
+    const L = document.createElement('div'); L.className = 'launch';
+    L.innerHTML = '<div><img src="icon-512.png" alt=""><h2>App has launched! 🎉</h2>' +
+      '<div class="bn">ভক্তিকুটির অ্যাপ চালু হয়েছে 🙏</div>' +
+      '<div class="s">' + (standalone() ? 'Hare Krishna! Welcome to the app.' : 'Install it on your phone — look for the “Install the app” bar.') + '</div></div>' +
+      '<div class="tap">tap anywhere to continue</div>';
+    ['🌸', '🌼', '✿', '🪷', '🌺'].forEach((f, i) => { for (let j = 0; j < 4; j++) {
+      const c = document.createElement('span'); c.className = 'cf'; c.textContent = f;
+      c.style.left = Math.random() * 96 + '%'; c.style.animationDuration = (2.8 + Math.random() * 2.5) + 's';
+      c.style.animationDelay = (Math.random() * 1.8) + 's'; L.appendChild(c); } });
+    const close = () => { L.classList.add('bye'); setTimeout(() => L.remove(), 650); };
+    L.onclick = close; setTimeout(close, LAUNCH_SECONDS * 1000);
+    (document.body ? Promise.resolve() : new Promise(r => document.addEventListener('DOMContentLoaded', r))).then(() => document.body.appendChild(L));
+  }
 })();
 </script>
 </body>
