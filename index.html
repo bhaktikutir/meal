@@ -383,6 +383,7 @@
             background:radial-gradient(circle at 50% 38%,#a8322a 0%,#7b1e1e 45%,#3d0b0e 100%); color:#fff; transition:opacity .6s; }
   .launch.bye { opacity:0; pointer-events:none; }
   .launch img { width:150px; height:150px; border-radius:50%; box-shadow:0 0 0 5px var(--gold2),0 0 50px rgba(255,217,102,.55); animation:lpop .9s cubic-bezier(.2,1.4,.4,1) both; }
+  .launch h2.hkw { font-size:clamp(28px,9.5vw,40px); }
   .launch h2 { margin:26px 0 6px; font-size:clamp(22px,7.6vw,34px); white-space:nowrap; color:var(--gold); letter-spacing:.5px; animation:lup .8s .35s both; }
   .launch .bn { font-size:21px; font-weight:700; animation:lup .8s .55s both; }
   .launch .s { margin-top:12px; font-size:15px; opacity:.85; animation:lup .8s .75s both; }
@@ -766,7 +767,7 @@ function showLogin(errText) {
     unlockChime();   // phones only allow sound that starts from a tap, so get it ready now
     google.script.run
       .withSuccessHandler(r => {
-        TOKEN = r.token; ls('bk_token', r.token); LAST_MARK = 0; markActive(); toast('Hare Krishna, ' + r.name + ' 🙏'); chime();
+        TOKEN = r.token; ls('bk_token', r.token); LAST_MARK = 0; markActive(); toast('Hare Krishna, ' + r.name + ' 🙏'); chime(); if (window.showWelcome) showWelcome();
         if (r.data) { hkStop(); DATA = r.data; cacheData(); TAB = 'meals'; render(); startPulse(); } else load();   // data comes with the login
       })
       .withFailureHandler(e => { hkStop(); btn.disabled = false; err.textContent = e.message || e; })
@@ -1521,37 +1522,49 @@ else if (TOKEN) {
 
   function show() {
     if (standalone() || bar) return;
-    if (Number(store('bk_inst_later') || 0) > Date.now()) return;
+    try { if (sessionStorage.getItem('bk_inst_x')) return; } catch (e) {}   // ✕ hides it only until the site is opened again
     if (document.querySelector('.launch')) return setTimeout(show, 1500);   // wait for the launch notice
     const hk = document.getElementById('hk');
     if (hk && !hk.hidden) return setTimeout(show, 1500);     // wait for the loading screen to finish
     bar = document.createElement('div'); bar.className = 'ibar';
     bar.innerHTML = '<img src="icon-192.png" alt=""><div class="it"><b>Install the app</b><span></span></div><a class="ib" role="button"></a><button class="ix" aria-label="Later">✕</button>';
-    bar.querySelector('.ix').onclick = () => { store('bk_inst_later', String(Date.now() + 3 * 864e5)); hide(); };
+    bar.querySelector('.ix').onclick = () => { try { sessionStorage.setItem('bk_inst_x', '1'); } catch (e) {} hide(); };
     document.body.appendChild(bar); setBtn();
     requestAnimationFrame(() => requestAnimationFrame(() => bar && bar.classList.add('show')));
   }
-  window.showInstall = () => { store('bk_inst_later', '0'); show(); };
+  window.showInstall = () => { try { sessionStorage.removeItem('bk_inst_x'); } catch (e) {} show(); };
   window.addEventListener('load', () => setTimeout(show, 3500));
 
-  /* ---- "App has launched" notice: shows for a few seconds every time the site opens, only on these days ---- */
-  const LAUNCH_FROM = '2026-12-12', LAUNCH_UNTIL = '2026-12-13';   // first and last day (Bangladesh time)
-  const LAUNCH_SECONDS = 4;
-  const today = new Date(Date.now() + 6 * 3600e3).toISOString().slice(0, 10);
-  if (today >= LAUNCH_FROM && today <= LAUNCH_UNTIL) {
+  /* ---- Welcome card: photo + falling flowers for 4 seconds ----
+     Shows every time the site/app is opened, after logging in, and when someone comes back after 5+ minutes away.
+     On the launch days it says "App has launched!", on all other days "Hare Krishna". */
+  const LAUNCH_FROM = '2026-12-12', LAUNCH_UNTIL = '2026-12-14';   // launch days (Bangladesh time)
+  const CARD_SECONDS = 4, AWAY_MS = 5 * 60 * 1000;
+  function showWelcome() {
+    if (document.querySelector('.launch')) return;
+    const today = new Date(Date.now() + 6 * 3600e3).toISOString().slice(0, 10);
+    const launch = today >= LAUNCH_FROM && today <= LAUNCH_UNTIL;
     const L = document.createElement('div'); L.className = 'launch';
-    L.innerHTML = '<div><img src="icon-512.png" alt=""><h2>App has launched! 🎉</h2>' +
-      '<div class="bn">ভক্তিকুটির অ্যাপ চালু হয়েছে 🙏</div>' +
-      '<div class="s">' + (standalone() ? 'Hare Krishna! Welcome to the app.' : 'Install it on your phone — look for the “Install the app” bar.') + '</div></div>' +
-      '<div class="tap">tap anywhere to continue</div>';
-    ['🌸', '🌼', '✿', '🪷', '🌺'].forEach((f, i) => { for (let j = 0; j < 4; j++) {
+    L.innerHTML = '<div><img src="icon-512.png" alt="">' + (launch
+      ? '<h2>App has launched! 🎉</h2><div class="bn">ভক্তিকুটির অ্যাপ চালু হয়েছে 🙏</div>' +
+        '<div class="s">' + (standalone() ? 'Hare Krishna! Welcome to the app.' : 'Install it on your phone — look for the “Install the app” bar.') + '</div>'
+      : '<h2 class="hkw">Hare Krishna 🙏</h2><div class="bn">হরে কৃষ্ণ</div><div class="s">Bhaktikutir Temple</div>') +
+      '</div><div class="tap">tap anywhere to continue</div>';
+    ['🌸', '🌼', '✿', '🪷', '🌺'].forEach(f => { for (let j = 0; j < 4; j++) {
       const c = document.createElement('span'); c.className = 'cf'; c.textContent = f;
       c.style.left = Math.random() * 96 + '%'; c.style.animationDuration = (2.8 + Math.random() * 2.5) + 's';
       c.style.animationDelay = (Math.random() * 1.8) + 's'; L.appendChild(c); } });
     const close = () => { L.classList.add('bye'); setTimeout(() => L.remove(), 650); };
-    L.onclick = close; setTimeout(close, LAUNCH_SECONDS * 1000);
+    L.onclick = close; setTimeout(close, CARD_SECONDS * 1000);
     (document.body ? Promise.resolve() : new Promise(r => document.addEventListener('DOMContentLoaded', r))).then(() => document.body.appendChild(L));
   }
+  window.showWelcome = showWelcome;
+  showWelcome();                                    // every time the site/app opens
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > AWAY_MS) showWelcome();   // came back after a while
+  });
 })();
 </script>
 </body>
