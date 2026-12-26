@@ -160,6 +160,7 @@
   .tag.lock { background:#ddd; color:#555; }
   .menu { background:#fff2cc; color:#7f6000; font-size:13px; padding:6px 14px; }
   .eka { background:#ede7f6; color:#4a148c; font-size:13px; padding:6px 14px; font-weight:bold; }
+  .fest { background:#fce4ec; color:#880e4f; font-size:13px; padding:6px 14px; font-weight:bold; }
   .meals { display:grid; grid-template-columns:1fr 1fr; }
   .meal { min-width:0; padding:12px 10px; text-align:center; }
   .meal.noon { background:#fff6ec; border-right:3px solid #3c3c3c; }
@@ -1171,6 +1172,17 @@ function renderMeals(a) {
     if (n.parana) t.appendChild(el('small', '', 'পারণ (next morning): ' + n.parana));
     box.appendChild(t); a.appendChild(box);
   }
+  const f = DATA.nextFestival;
+  if (f && daysUntil(f.k) <= 7) {                 // a festival in the coming week
+    const d = daysUntil(f.k);
+    const box = el('div', 'notice');
+    box.appendChild(el('div', 'ic', '🌸'));
+    const t = el('div');
+    t.appendChild(el('div', '', '📢 বৈষ্ণবীয় তিথি'));
+    t.appendChild(el('b', '', f.name));
+    t.appendChild(el('small', '', f.label + (d === 0 ? ' · Today' : d === 1 ? ' · Tomorrow' : ' · in ' + d + ' days')));
+    box.appendChild(t); a.appendChild(box);
+  }
   a.appendChild(el('h2', '', '🍛 My meals'));
   a.appendChild(el('div', 'sub', 'Same day: Noon closes at ' + DATA.deadline + ' · Night closes at ' + (DATA.nightDeadline || '5:00 PM') + '. Each tap is saved.'));
   if (DATA.absent) {
@@ -1204,6 +1216,7 @@ function card(day, upcoming) {
   h.appendChild(el('span', 'tag' + (day.locked ? ' lock' : day.isToday ? ' today' : ''), day.locked ? '🔒 Locked' : day.isToday ? 'Today' : (upcoming ? 'Open' : 'Tomorrow')));
   c.appendChild(h);
   if (day.ekadashi) c.appendChild(el('div', 'eka', '🌙 ' + day.ekadashi + (day.parana ? ' · পারণ পরদিন ' + day.parana : '')));
+  if (day.festival) c.appendChild(el('div', 'fest', '🌸 ' + day.festival));
   const m = [];
   if (day.menu[0]) m.push('☀ ' + day.menu[0]);
   if (day.menu[1]) m.push('🌙 ' + day.menu[1]);
@@ -1429,7 +1442,7 @@ function renderMenu(a) {
     const e = el('table');
     const h2 = el('tr'); ['Date', 'Ekadashi', 'পারণ'].forEach(x => h2.appendChild(el('th', '', x))); e.appendChild(h2);
     const today = todayKey(), next = DATA.nextEkadashi ? DATA.nextEkadashi.k : '';
-    DATA.ekadashi.forEach(x => {
+    DATA.ekadashi.filter(x => x.k >= monthAgo()).forEach(x => {
       const tr = el('tr', x.k === next ? 'next' : (x.k < today ? 'past' : ''));
       tr.appendChild(el('td', '', x.short || x.label));
       tr.appendChild(el('td', '', x.name + (x.k === next ? ' ← next' : '')));
@@ -1438,7 +1451,23 @@ function renderMenu(a) {
     });
     a.appendChild(e);
   }
+  const fs = (DATA.festivals || []).filter(x => x.k >= monthAgo());
+  if (fs.length) {
+    a.appendChild(el('h2', '', '🌸 বৈষ্ণবীয় তিথিসমূহ'));
+    const e = el('table');
+    const h = el('tr'); ['Date', 'তিথি / উৎসব'].forEach(x => h.appendChild(el('th', '', x))); e.appendChild(h);
+    const today = todayKey(), next = DATA.nextFestival ? DATA.nextFestival.k : '';
+    fs.forEach(x => {
+      const tr = el('tr', x.k === next ? 'next' : (x.k < today ? 'past' : ''));
+      tr.appendChild(el('td', 'nowrap', x.short || x.label));
+      tr.appendChild(el('td', '', x.name + (x.k === next ? ' ← next' : '')));
+      e.appendChild(tr);
+    });
+    a.appendChild(e);
+  }
 }
+// lists start from one month ago, so last year's old dates drop off by themselves
+function monthAgo() { const d = new Date(Date.now() + 6 * 3600e3 - 31 * 864e5); return d.toISOString().slice(0, 10); }
 
 /* ---------- start (shows the last data instantly, then refreshes) ---------- */
 TOKEN = ls('bk_token');
